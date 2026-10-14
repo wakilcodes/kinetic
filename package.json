@@ -1,0 +1,14 @@
+{
+  "name": "kinetic-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install:all": "npm.cmd install",
+    "dev:client": "cd client && npm.cmd run dev",
+    "dev:server": "cd server && npm.cmd run dev"
+  }
+}

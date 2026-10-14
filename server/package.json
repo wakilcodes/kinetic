@@ -1,0 +1,20 @@
+{
+  "name": "kinetic-server",
+  "version": "1.0.0",
+  "description": "KineTic Backend - GLOBUS INTELLIGENCE Financial Data Engine",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "rss-parser": "^3.13.0",
+    "socket.io": "^4.7.5",
+    "zod": "^3.23.8"
+  }
+}
