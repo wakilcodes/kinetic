@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { Bell, Plus, Trash2 } from 'lucide-react';
 
 export default function AlertsPage() {
@@ -205,7 +205,7 @@ export default function AlertsPage() {
           </div>
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

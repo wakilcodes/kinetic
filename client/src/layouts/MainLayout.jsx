@@ -1,7 +1,6 @@
 import React from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import Header from '../components/Header.jsx';
-import TickerTape from '../components/TickerTape.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { Globe, ShieldCheck, ArrowUp } from 'lucide-react';
 import KineTicLogo from '../components/KineTicLogo.jsx';
@@ -15,11 +14,8 @@ export default function MainLayout() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--bg-app)' }}>
-      {/* Bloomberg Black Header & Navigation */}
+      {/* Terminal Header with Live Market Indices Ticker & Primary Navigation */}
       <Header />
-
-      {/* Live Market Ribbon */}
-      <TickerTape />
 
       {/* Main Page Content */}
       <main style={{
@@ -33,7 +29,7 @@ export default function MainLayout() {
         <Outlet />
       </main>
 
-      {/* Bloomberg Signature Footer */}
+      {/* Terminal Footer */}
       <footer style={{
         backgroundColor: '#000000',
         color: '#999999',

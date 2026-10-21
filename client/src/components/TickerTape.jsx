@@ -6,7 +6,7 @@ export default function TickerTape() {
   const { marketQuotes } = useTerminal();
   const navigate = useNavigate();
 
-  // Bloomberg key securities
+  // Primary global securities
   const defaultTickers = [
     { symbol: 'S&P 500', price: '7,742.21', change: '+29.40', changePercent: 0.38, up: true },
     { symbol: 'Nasdaq', price: '26,686.44', change: '+261.50', changePercent: 0.99, up: true },

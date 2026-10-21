@@ -68,17 +68,25 @@ if (fs.existsSync(clientDistPath)) {
   });
 }
 
+import { setupMarketWebSocket } from './market/websocketManager.js';
+import { marketDataService } from './market/marketDataService.js';
+
 // Initialize Real-time Socket.IO Gateway
-initSocketServer(server, corsOptions);
+const io = initSocketServer(server, corsOptions);
+setupMarketWebSocket(io);
+marketDataService.initialize().catch(err => {
+  console.error('[MarketDataService] Initialization error:', err);
+});
 
 // Centralized Error Handling
 app.use(errorHandler);
 
 server.listen(PORT, () => {
   console.log(`=======================================================`);
-  console.log(` Bloomberg Edition Financial Terminal Server`);
-  console.log(` Port: ${PORT} | Mode: ${process.env.DATA_MODE || 'DEMO'}`);
+  console.log(` KineTic Financial Terminal Server`);
+  console.log(` Port: ${PORT} | Mode: ${process.env.MARKET_DATA_MODE || process.env.DATA_MODE || 'DEMO'}`);
   console.log(` REST API: http://localhost:${PORT}/api/health`);
+  console.log(` Market Symbols: http://localhost:${PORT}/api/markets/symbols`);
   console.log(` Socket.IO: http://localhost:${PORT}/socket.io`);
   console.log(`=======================================================`);
 });

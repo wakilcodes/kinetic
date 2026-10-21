@@ -94,7 +94,7 @@ export default function MarketScannerTable({ onSelectSymbol, selectedSymbol, lim
         </div>
       </div>
 
-      {/* Bloomberg Table */}
+      {/* Scanner Table */}
       <div style={{
         border: '1px solid var(--border-subtle)',
         borderRadius: '4px',

@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import { formatMarketUpdateMessage, getMarketInstruments } from '../providers/marketProvider.js';
+import { startNewsPoller } from '../providers/newsProvider.js';
 
 let ioInstance = null;
 
@@ -54,6 +55,12 @@ export function initSocketServer(httpServer, corsOptions) {
       }
     }
   }, 10000);
+
+  // Real-time news streaming poller
+  startNewsPoller((newArticle) => {
+    console.log(`[Socket.IO] Broadcasting newly published news story: ${newArticle.title}`);
+    io.emit('news.new', newArticle);
+  });
 
   ioInstance = io;
   return io;

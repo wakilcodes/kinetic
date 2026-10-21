@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { formatInTimezone } from '../utils/dateUtils.js';
 import KineTicLogo from './KineTicLogo.jsx';
+import MarketTicker from './MarketTicker.jsx';
 import {
   Search,
   ChevronDown,
@@ -141,24 +142,6 @@ export default function Header() {
               ({timeZone === 'Asia/Kolkata' ? 'IST' : timeZone})
             </span>
           </div>
-
-          {/* Theme switcher */}
-          <button
-            onClick={toggleTheme}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: '#cccccc',
-              cursor: 'pointer',
-              padding: '2px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}
-            title="Toggle theme"
-          >
-            {theme === 'light' ? <Moon size={12} /> : <Sun size={12} />}
-          </button>
         </div>
       </div>
 
@@ -221,7 +204,10 @@ export default function Header() {
         </div>
       </div>
 
-      {/* 3. Primary Bloomberg Navigation Bar */}
+      {/* Live Market Indices Ticker (LiveMint inspired) */}
+      <MarketTicker />
+
+      {/* 3. Primary Terminal Navigation Bar */}
       <nav style={{
         borderTop: '1px solid var(--border-header)',
         borderBottom: '1px solid var(--border-header)',
@@ -405,7 +391,7 @@ export default function Header() {
             )}
           </div>
 
-          {/* Other Bloomberg Nav Links */}
+          {/* Primary Navigation Links */}
           <NavLink
             to="/"
             style={({ isActive }) => ({

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MOCK_GEOPOLITICS } from '../services/mockData.js';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import {
   Globe2,
   ShieldAlert,
@@ -23,7 +23,7 @@ export default function GeopoliticsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-      {/* 1. Bloomberg Big Section Header (Screenshot 2) */}
+      {/* 1. Section Header */}
       <div>
         <h1 className="bloomberg-section-title">Politics</h1>
         <div className="bloomberg-subnav-links">
@@ -63,7 +63,7 @@ export default function GeopoliticsPage() {
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
-              <div className="bloomberg-photo-credit">Michael Nagle/Bloomberg</div>
+              <div className="bloomberg-photo-credit">Michael Nagle/Financial Press</div>
               <h2 className="bloomberg-headline-hero">
                 United CEO Scott Kirby Says US National Wealth Tax Seems Fair
               </h2>
@@ -208,7 +208,7 @@ export default function GeopoliticsPage() {
         </div>
 
         {/* Right Sidebar */}
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

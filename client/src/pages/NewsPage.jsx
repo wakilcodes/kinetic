@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import NewsWireTable from '../components/NewsWireTable.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { Newspaper, Radio, Bookmark, Sparkles } from 'lucide-react';
 
@@ -15,7 +15,7 @@ export default function NewsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Section Title */}
       <div>
-        <h1 className="bloomberg-section-title">Bloomberg News Wire</h1>
+        <h1 className="bloomberg-section-title">Financial News Wire</h1>
         <div className="bloomberg-subnav-links">
           {categories.map(cat => (
             <span
@@ -74,7 +74,7 @@ export default function NewsPage() {
             </div>
 
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-              Source: Bloomberg Wire & Authorized Communiques
+              Source: Financial Wire & Authorized Communiques
             </div>
           </div>
 
@@ -106,7 +106,7 @@ export default function NewsPage() {
         </div>
 
         {/* Right Rail */}
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

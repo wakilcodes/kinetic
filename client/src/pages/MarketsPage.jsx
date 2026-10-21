@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import MarketScannerTable from '../components/MarketScannerTable.jsx';
 import InteractiveChart from '../components/InteractiveChart.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
 
 export default function MarketsPage() {
-  const [selectedSymbol, setSelectedSymbol] = useState('NIFTY50');
+  const [selectedSymbol, setSelectedSymbol] = useState('XAUUSD');
   const [activeSub, setActiveSub] = useState('Stocks');
   const { dataMode } = useTerminal();
 
@@ -59,7 +59,7 @@ export default function MarketsPage() {
           </div>
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

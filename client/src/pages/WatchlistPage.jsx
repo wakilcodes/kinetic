@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import InteractiveChart from '../components/InteractiveChart.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { Star, Trash2, Plus, TrendingUp, TrendingDown } from 'lucide-react';
 
 export default function WatchlistPage() {
@@ -14,7 +14,7 @@ export default function WatchlistPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Bloomberg Watchlist</h1>
+        <h1 className="bloomberg-section-title">Institutional Watchlist</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Track real-time portfolio performance, price targets, and currency valuation
         </div>
@@ -139,7 +139,7 @@ export default function WatchlistPage() {
           )}
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

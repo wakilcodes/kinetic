@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { Building2, Search, FileText } from 'lucide-react';
 
 const COMPANIES_DATA = [
@@ -189,7 +189,7 @@ export default function CompaniesPage() {
           </div>
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

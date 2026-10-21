@@ -11,10 +11,8 @@ import { fetchCalendarEvents, fetchMarketInstruments, fetchNewsFeed, checkServer
 const TerminalContext = createContext(null);
 
 export function TerminalProvider({ children }) {
-  // Theme state
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('kinetic_theme') || 'light';
-  });
+  // Theme state: permanently locked to Light mode
+  const [theme] = useState('light');
 
   // Timezone state (default Asia/Kolkata as requested)
   const [timeZone, setTimeZone] = useState(() => {
@@ -66,11 +64,11 @@ export function TerminalProvider({ children }) {
   const [newsFeed, setNewsFeed] = useState(MOCK_NEWS_FEED);
   const [activeSocket, setActiveSocket] = useState(null);
 
-  // Apply theme to document
+  // Apply light theme to document
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('kinetic_theme', theme);
-  }, [theme]);
+    document.documentElement.setAttribute('data-theme', 'light');
+    localStorage.setItem('kinetic_theme', 'light');
+  }, []);
 
   // Persist timezone
   useEffect(() => {
@@ -93,7 +91,7 @@ export function TerminalProvider({ children }) {
   }, [alerts]);
 
   const toggleTheme = useCallback(() => {
-    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+    // Dark mode is disabled per institutional requirements; always light theme
   }, []);
 
   const toggleWatchlist = useCallback((symbol) => {
@@ -184,17 +182,61 @@ export function TerminalProvider({ children }) {
           setConnectionStatus('demo');
         });
 
+        socketInstance.on('market.tick', (tick) => {
+          if (!tick || !tick.symbol) return;
+          setMarketQuotes(prev => {
+            const sym = tick.symbol.toUpperCase();
+            const exists = prev.find(item => item.symbol === sym || (sym === 'XAUUSD' && item.symbol === 'GOLD') || (sym === 'XAGUSD' && item.symbol === 'SILVER'));
+            if (exists) {
+              return prev.map(item => {
+                if (item.symbol === sym || (sym === 'XAUUSD' && item.symbol === 'GOLD') || (sym === 'XAGUSD' && item.symbol === 'SILVER')) {
+                  return {
+                    ...item,
+                    price: tick.last ?? item.price,
+                    bid: tick.bid ?? item.bid,
+                    ask: tick.ask ?? item.ask,
+                    change: tick.change ?? item.change,
+                    changePercent: tick.changePercent ?? item.changePercent,
+                    high: tick.high ?? item.high,
+                    low: tick.low ?? item.low,
+                    updatedAt: new Date(tick.timestamp || Date.now()).toISOString(),
+                    isDelayed: !tick.isRealTime
+                  };
+                }
+                return item;
+              });
+            } else {
+              return [...prev, {
+                symbol: sym,
+                name: tick.displayName || sym,
+                category: tick.assetType === 'forex' ? 'Forex' : 'Commodities',
+                price: tick.last,
+                bid: tick.bid,
+                ask: tick.ask,
+                change: tick.change || 0,
+                changePercent: tick.changePercent || 0,
+                updatedAt: new Date(tick.timestamp || Date.now()).toISOString(),
+                isDelayed: !tick.isRealTime
+              }];
+            }
+          });
+          setLastUpdated(new Date().toISOString());
+        });
+
         socketInstance.on('market.update', (update) => {
           if (!update || !update.symbol) return;
           setMarketQuotes(prev => {
             return prev.map(item => {
-              if (item.symbol === update.symbol) {
+              if (item.symbol === update.symbol || (update.symbol === 'XAUUSD' && item.symbol === 'GOLD') || (update.symbol === 'XAGUSD' && item.symbol === 'SILVER')) {
                 return {
                   ...item,
                   price: update.value ?? item.price,
+                  bid: update.bid ?? item.bid,
+                  ask: update.ask ?? item.ask,
+                  change: update.change ?? item.change,
                   changePercent: update.changePercent ?? item.changePercent,
-                  updatedAt: update.timestamp || new Date().toISOString(),
-                  isDelayed: update.isDelayed ?? item.isDelayed
+                  updatedAt: update.timestamp ? new Date(update.timestamp).toISOString() : new Date().toISOString(),
+                  isDelayed: !update.isRealTime
                 };
               }
               return item;

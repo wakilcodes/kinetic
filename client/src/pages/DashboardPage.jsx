@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import InteractiveChart from '../components/InteractiveChart.jsx';
 import EconomicCalendarTable from '../components/EconomicCalendarTable.jsx';
 import MarketScannerTable from '../components/MarketScannerTable.jsx';
@@ -21,7 +21,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
 
   const [activeSubTab, setActiveSubTab] = useState('Banking');
-  const [selectedChartSymbol, setSelectedChartSymbol] = useState('NIFTY50');
+  const [selectedChartSymbol, setSelectedChartSymbol] = useState('XAUUSD');
 
   const subLinks = ['Banking', 'Private Markets', 'Investing', 'Corporate Finance', 'Real Estate Markets', 'Wealth'];
 
@@ -29,7 +29,7 @@ export default function DashboardPage() {
   const heroStory = {
     title: 'United CEO Scott Kirby Says US National Wealth Tax Seems Fair',
     kicker: 'POLITICS & TAXATION',
-    credit: 'Michael Nagle/Bloomberg',
+    credit: 'Michael Nagle/Financial Press',
     image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=80',
     summary: 'Airlines chief executive indicates targeted wealth brackets could assist fiscal consolidation without chilling entrepreneurial capital expenditure in commercial aerospace.'
   };
@@ -38,14 +38,14 @@ export default function DashboardPage() {
     {
       id: 'f1',
       title: 'Chicago Seeks to Borrow for Police Settlements, Revive Head Tax',
-      credit: 'Christopher Dilts/Bloomberg',
+      credit: 'Christopher Dilts/Financial Press',
       image: 'https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=800&q=80',
       category: 'MUNICIPAL FINANCE'
     },
     {
       id: 'f2',
       title: 'New UBS Investment Bankers See Smaller Pay Gain on Promotion',
-      credit: 'Pascal Mora/Bloomberg',
+      credit: 'Pascal Mora/Financial Press',
       image: 'https://images.unsplash.com/photo-1554469384-e58fac16e23a?auto=format&fit=crop&w=800&q=80',
       category: 'GLOBAL BANKING'
     }
@@ -102,7 +102,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* 2. Main Bloomberg Editorial Layout: Left Lead Grid + Right Sidebar */}
+      {/* 2. Main Terminal Editorial Layout: Left Lead Grid + Right Sidebar */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr) 340px',
@@ -233,7 +233,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* 4. Bloomberg Opinion & Billionaires Sections (Screenshot 4) */}
+          {/* 4. Opinion & Columnists Sections */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '28px', borderBottom: '1px solid var(--border-divider)', paddingBottom: '28px' }}>
             {/* Opinion */}
             <div>
@@ -320,8 +320,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Right Bloomberg Sidebar Column (Matches Screenshots 2, 3, 4, 5) */}
-        <BloombergSidebar />
+        {/* Right Intelligence Sidebar Column */}
+        <IntelligenceSidebar />
       </div>
     </div>
   );

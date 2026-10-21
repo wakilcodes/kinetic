@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import IndiaMacroSnapshot from '../components/IndiaMacroSnapshot.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { MOCK_INDIA_MACRO } from '../services/mockData.js';
 import { Landmark, FileText, CheckCircle2 } from 'lucide-react';
 
@@ -98,7 +98,7 @@ export default function IndiaEconomyPage() {
           </div>
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

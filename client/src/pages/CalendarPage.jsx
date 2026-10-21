@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import EconomicCalendarTable from '../components/EconomicCalendarTable.jsx';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { Info } from 'lucide-react';
 
@@ -62,12 +62,12 @@ export default function CalendarPage() {
           }}>
             <Info size={14} style={{ color: '#0055aa', flexShrink: 0 }} />
             <span>
-              <strong>Bloomberg Intelligence Standard:</strong> Indicators are sourced directly from national statistical agencies (MoSPI, BLS, Eurostat, ONS). Actual readings diverging by more than 1 standard deviation are flagged in bold green/red.
+              <strong>KineTic Intelligence Standard:</strong> Indicators are sourced directly from national statistical agencies (MoSPI, BLS, Eurostat, ONS). Actual readings diverging by more than 1 standard deviation are flagged in bold green/red.
             </span>
           </div>
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

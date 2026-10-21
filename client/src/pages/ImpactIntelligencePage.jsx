@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { runAIImpactAnalysis } from '../services/api.js';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { Sparkles, Send, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 export default function ImpactIntelligencePage() {
@@ -40,7 +40,7 @@ export default function ImpactIntelligencePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Bloomberg Intelligence AI</h1>
+        <h1 className="bloomberg-section-title">Macro Intelligence AI</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Real-time macroeconomic impact quantification & 11-point structured scenario engine
         </div>
@@ -104,7 +104,7 @@ export default function ImpactIntelligencePage() {
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #000000', paddingBottom: '10px' }}>
                 <span style={{ fontSize: '16px', fontWeight: 900, color: 'var(--text-primary)' }}>
-                  Bloomberg Intelligence Report
+                  KineTic Intelligence Report
                 </span>
                 <span style={{ fontSize: '11px', color: 'var(--color-green)', fontWeight: 700 }}>
                   {analysisResult.confidenceLevel}
@@ -143,7 +143,7 @@ export default function ImpactIntelligencePage() {
           )}
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );

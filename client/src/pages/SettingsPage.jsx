@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { TIMEZONES } from '../utils/dateUtils.js';
-import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { Settings, Moon, Sun, Clock, Database, Cloud, CheckCircle2 } from 'lucide-react';
 
 export default function SettingsPage() {
@@ -27,7 +27,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="bloomberg-section-title">Terminal Settings</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-          Bloomberg edition preferences, timezone localization, and live data provider connections
+          Terminal edition preferences, timezone localization, and live data provider connections
         </div>
       </div>
 
@@ -55,16 +55,23 @@ export default function SettingsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <strong style={{ fontSize: '13px' }}>Interface Theme</strong>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Bloomberg Daylight Web vs Bloomberg Terminal Dark</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>High-Density Light Theme (Institutional Daylight)</div>
               </div>
-              <button
-                onClick={toggleTheme}
-                className="btn-pill-black"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              >
-                {theme === 'light' ? <Moon size={12} /> : <Sun size={12} />}
-                <span>{theme === 'light' ? 'Switch to Dark' : 'Switch to Light'}</span>
-              </button>
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '4px 10px',
+                borderRadius: '4px',
+                backgroundColor: 'var(--bg-surface-alt)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: 'var(--text-primary)'
+              }}>
+                <Sun size={12} color="#f59e0b" />
+                <span>Light Theme Active</span>
+              </div>
             </div>
 
             <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px' }}>
@@ -150,7 +157,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <BloombergSidebar />
+        <IntelligenceSidebar />
       </div>
     </div>
   );
