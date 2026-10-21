@@ -4,6 +4,7 @@ import Header from '../components/Header.jsx';
 import TickerTape from '../components/TickerTape.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { Globe, ShieldCheck, ArrowUp } from 'lucide-react';
+import KineTicLogo from '../components/KineTicLogo.jsx';
 
 export default function MainLayout() {
   const { timeZone } = useTerminal();
@@ -58,15 +59,7 @@ export default function MainLayout() {
             paddingBottom: '20px'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-              <span style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '24px',
-                fontWeight: 900,
-                color: '#ffffff',
-                letterSpacing: '-1px'
-              }}>
-                Bloomberg
-              </span>
+              <KineTicLogo height={26} variant="white" />
               <span style={{ color: '#666666', fontSize: '11px' }}>
                 KineTic Real-Time Financial Intelligence Engine &copy; 2026
               </span>
@@ -110,18 +103,18 @@ export default function MainLayout() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <span style={{ fontWeight: 700, color: '#ffffff', fontSize: '11px', textTransform: 'uppercase' }}>Data & Tools</span>
-              <NavLink to="/markets" style={{ color: '#999999', textDecoration: 'none' }}>Bloomberg Scanner</NavLink>
-              <NavLink to="/watchlist" style={{ color: '#999999', textDecoration: 'none' }}>Bloomberg Watchlist</NavLink>
+              <NavLink to="/markets" style={{ color: '#999999', textDecoration: 'none' }}>KineTic Scanner</NavLink>
+              <NavLink to="/watchlist" style={{ color: '#999999', textDecoration: 'none' }}>KineTic Watchlist</NavLink>
               <NavLink to="/impact-intelligence" style={{ color: '#999999', textDecoration: 'none' }}>AI Impact Intelligence</NavLink>
               <NavLink to="/alerts" style={{ color: '#999999', textDecoration: 'none' }}>Terminal Alerts</NavLink>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <span style={{ fontWeight: 700, color: '#ffffff', fontSize: '11px', textTransform: 'uppercase' }}>Products</span>
-              <span style={{ color: '#999999' }}>Bloomberg Terminal</span>
-              <span style={{ color: '#999999' }}>Bloomberg Anywhere</span>
-              <span style={{ color: '#999999' }}>Bloomberg Tradebook</span>
-              <span style={{ color: '#999999' }}>Bloomberg Live TV</span>
+              <span style={{ color: '#999999' }}>KineTic Terminal</span>
+              <span style={{ color: '#999999' }}>KineTic Anywhere</span>
+              <span style={{ color: '#999999' }}>KineTic Tradebook</span>
+              <span style={{ color: '#999999' }}>KineTic Live TV</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

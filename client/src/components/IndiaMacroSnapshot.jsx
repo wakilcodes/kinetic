@@ -36,7 +36,7 @@ export default function IndiaMacroSnapshot() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Landmark size={14} style={{ color: '#0055aa' }} />
           <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
-            Bloomberg India Macro Dashboard (RBI / MoSPI)
+            KineTic India Macro Dashboard (RBI / MoSPI)
           </span>
         </div>
         <button

@@ -120,7 +120,7 @@ export default function BloombergSidebar() {
             fontWeight: 700
           }}>
             <CheckCircle2 size={16} />
-            <span>Subscribed successfully! Welcome to Bloomberg Newsletters.</span>
+            <span>Subscribed successfully! Welcome to KineTic Intelligence Newsletters.</span>
           </div>
         ) : (
           <form onSubmit={handleNewsletterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -147,7 +147,7 @@ export default function BloombergSidebar() {
                 onChange={(e) => setOptIn(e.target.checked)}
                 style={{ marginTop: '2px' }}
               />
-              <span>Bloomberg may send me offers and promotions.</span>
+              <span>KineTic may send me offers and market intelligence reports.</span>
             </label>
 
             <button
@@ -240,7 +240,7 @@ export default function BloombergSidebar() {
             fontWeight: 800,
             letterSpacing: '0.5px'
           }}>
-            BLOOMBERG TV
+            KINETIC TV
           </div>
         </div>
 
@@ -379,7 +379,7 @@ export default function BloombergSidebar() {
           </div>
           <div>
             <div style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800 }}>
-              BLOOMBERG PODCAST
+              KINETIC PODCAST
             </div>
             <h4 style={{
               fontFamily: 'var(--font-display)',

@@ -100,7 +100,7 @@ export default function NewsWireTable({ limit }) {
           <Search size={12} style={{ position: 'absolute', left: '8px', color: 'var(--text-muted)' }} />
           <input
             type="text"
-            placeholder="Search Bloomberg Wire..."
+            placeholder="Search KineTic Wire..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{

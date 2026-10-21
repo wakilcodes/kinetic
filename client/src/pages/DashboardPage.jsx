@@ -238,7 +238,7 @@ export default function DashboardPage() {
             {/* Opinion */}
             <div>
               <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)', textTransform: 'uppercase', marginBottom: '12px' }}>
-                Bloomberg Opinion
+                KineTic Opinion
               </div>
               <div onClick={() => navigate('/news')} style={{ cursor: 'pointer' }}>
                 <div style={{ width: '100%', height: '150px', overflow: 'hidden', borderRadius: '2px', marginBottom: '8px' }}>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                   Billionaires
                 </span>
                 <span style={{ fontSize: '11px', color: '#0055aa', cursor: 'pointer', fontWeight: 600 }} onClick={() => navigate('/companies')}>
-                  View the Bloomberg Billionaires Index &rarr;
+                  View the KineTic Billionaires Index &rarr;
                 </span>
               </div>
               <div onClick={() => navigate('/companies')} style={{ cursor: 'pointer' }}>
@@ -289,7 +289,7 @@ export default function DashboardPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' }}>
               <span style={{ fontSize: '15px', fontWeight: 900, color: 'var(--text-primary)' }}>
-                Bloomberg Real-Time Charting & Analytics
+                KineTic Real-Time Charting & Analytics
               </span>
               <button
                 onClick={() => navigate('/markets')}

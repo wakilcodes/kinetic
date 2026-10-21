@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { formatInTimezone } from '../utils/dateUtils.js';
+import KineTicLogo from './KineTicLogo.jsx';
 import {
   Search,
   ChevronDown,
@@ -101,20 +102,20 @@ export default function Header() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
           <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}>
-            <span>Bloomberg the Company & Its Products</span>
+            <span>KineTic Global & Intelligence Products</span>
             <ChevronDown size={10} />
           </div>
           <span style={{ color: '#444444' }}>|</span>
           <span style={{ cursor: 'pointer' }} onClick={() => navigate('/settings')}>
-            Bloomberg Terminal Demo Request
+            KineTic Terminal Demo Request
           </span>
           <span style={{ color: '#444444' }}>|</span>
           <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', color: '#ffb703' }}>
-            <span>🖥️ Bloomberg Anywhere Remote Login</span>
+            <span>🖥️ KineTic Anywhere Remote Login</span>
           </div>
           <span style={{ color: '#444444' }}>|</span>
           <span style={{ cursor: 'pointer' }} onClick={() => navigate('/settings')}>
-            Bloomberg Customer Support
+            KineTic Customer Support
           </span>
         </div>
 
@@ -168,20 +169,17 @@ export default function Header() {
         alignItems: 'center',
         justifyContent: 'space-between'
       }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <NavLink
             to="/"
             style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '32px',
-              fontWeight: 900,
-              letterSpacing: '-1.5px',
-              color: '#ffffff',
               textDecoration: 'none',
-              lineHeight: 1
+              display: 'flex',
+              alignItems: 'center'
             }}
+            title="KineTic Financial Terminal"
           >
-            Bloomberg
+            <KineTicLogo height={32} variant="white" />
           </NavLink>
         </div>
 
@@ -216,7 +214,7 @@ export default function Header() {
               display: 'flex',
               alignItems: 'center'
             }}
-            title="Search Bloomberg"
+            title="Search KineTic"
           >
             <Search size={18} />
           </button>
@@ -380,7 +378,7 @@ export default function Header() {
                   height: '100%'
                 }}>
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#ffffff', lineHeight: 1.4, marginBottom: '14px' }}>
-                    Track your portfolio from anywhere with a Bloomberg Watchlist
+                    Track your portfolio from anywhere with a KineTic Watchlist
                   </div>
                   <button
                     onClick={() => { navigate('/watchlist'); setMarketsMenuOpen(false); }}
@@ -611,7 +609,7 @@ export default function Header() {
           <Search size={16} color="#888888" />
           <input
             type="text"
-            placeholder="Search Bloomberg news, markets, companies, tickers..."
+            placeholder="Search KineTic news, markets, companies, tickers..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
