@@ -1,17 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import { TIMEZONES, formatInTimezone, getMarketSessions } from '../utils/dateUtils.js';
+import { formatInTimezone } from '../utils/dateUtils.js';
 import {
-  Activity,
-  Sun,
-  Moon,
-  Clock,
-  Globe,
+  Search,
+  ChevronDown,
+  Tv,
+  Plus,
   Radio,
-  RefreshCw,
-  SlidersHorizontal,
-  ShieldCheck,
-  ChevronDown
+  Clock,
+  Moon,
+  Sun,
+  X,
+  ExternalLink
 } from 'lucide-react';
 
 export default function Header() {
@@ -22,257 +23,621 @@ export default function Header() {
     setTimeZone,
     connectionStatus,
     dataMode,
-    lastUpdated,
-    refreshAllData
+    marketQuotes
   } = useTerminal();
 
+  const [marketsMenuOpen, setMarketsMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [edition, setEdition] = useState('Asia Edition');
+  const [showEditionMenu, setShowEditionMenu] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [sessions, setSessions] = useState(getMarketSessions());
-  const [showTzMenu, setShowTzMenu] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Live second clock ticker
+  const megaMenuRef = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Keep live time ticking
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-      setSessions(getMarketSessions());
-    }, 1000);
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const handleRefresh = async () => {
-    setIsRefreshing(true);
-    await refreshAllData();
-    setTimeout(() => setIsRefreshing(false), 500);
-  };
+  // Close mega menu on route change
+  useEffect(() => {
+    setMarketsMenuOpen(false);
+  }, [location.pathname]);
 
-  const activeTzLabel = TIMEZONES.find(tz => tz.id === timeZone)?.label || timeZone;
+  // Handle outside click for mega menu
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (megaMenuRef.current && !megaMenuRef.current.contains(event.target)) {
+        setMarketsMenuOpen(false);
+      }
+    }
+    if (marketsMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [marketsMenuOpen]);
+
+  // Top securities list matching Screenshot 1
+  const topSecurities = [
+    { symbol: 'S&P 500', price: '7,742.21', changePercent: 0.38, up: true },
+    { symbol: 'Nasdaq', price: '26,686.44', changePercent: 0.99, up: true },
+    { symbol: 'FTSE 100', price: '10,747.11', changePercent: 0.13, up: true },
+    { symbol: 'Dow Jones', price: '52,619.39', changePercent: 0.24, up: true },
+    { symbol: 'Russell 2000', price: '2,784.07', changePercent: 0.38, up: true },
+    { symbol: 'Nikkei 225', price: '64,621.24', changePercent: 0.85, up: true },
+    { symbol: 'Hang Seng', price: '23,651.87', changePercent: -0.90, up: false },
+    { symbol: 'DAX', price: '25,619.21', changePercent: 1.24, up: true },
+    { symbol: 'Crude Oil', price: '97.69', changePercent: -0.13, up: false },
+    { symbol: 'Gold', price: '4,146.80', changePercent: 0.10, up: true },
+    { symbol: 'EUR/USD', price: '1.12', changePercent: -0.11, up: false },
+    { symbol: 'GBP/USD', price: '1.34', changePercent: 0.10, up: true },
+    // India benchmarks
+    { symbol: 'NIFTY 50', price: '25,127.95', changePercent: 0.57, up: true },
+    { symbol: 'USD/INR', price: '84.06', changePercent: 0.05, up: true }
+  ];
 
   return (
     <header style={{
       backgroundColor: 'var(--bg-header)',
       color: 'var(--bg-header-text)',
-      borderBottom: '1px solid var(--border-strong)',
-      padding: '4px 10px',
-      fontSize: 'var(--font-size-xs)',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '4px'
+      position: 'relative',
+      zIndex: 100
     }}>
-      {/* Top Strip: Brand, Clock, Sessions, System Badges */}
+      {/* 1. Top Utility Bar (Screenshot 1 top line) */}
       <div style={{
+        borderBottom: '1px solid var(--border-header)',
+        padding: '5px 24px',
+        fontSize: '11px',
+        color: '#999999',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '8px'
+        gap: '12px'
       }}>
-        {/* Brand & Terminal Identity */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{
-            background: 'linear-gradient(135deg, #1d4ed8, #0ea5e9)',
-            color: '#fff',
-            fontWeight: 800,
-            padding: '2px 6px',
-            borderRadius: '2px',
-            fontSize: '11px',
-            letterSpacing: '0.8px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}>
-            <Activity size={13} />
-            <span>KineTic</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px' }}>
+            <span>Bloomberg the Company & Its Products</span>
+            <ChevronDown size={10} />
           </div>
-          <span style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            letterSpacing: '0.8px',
-            color: '#94a3b8',
-            textTransform: 'uppercase'
-          }}>
-            GLOBUS INTELLIGENCE
+          <span style={{ color: '#444444' }}>|</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => navigate('/settings')}>
+            Bloomberg Terminal Demo Request
           </span>
-          <span style={{
-            fontSize: '10px',
-            background: 'rgba(255,255,255,0.08)',
-            padding: '1px 5px',
-            borderRadius: '2px',
-            color: '#cbd5e1'
-          }}>
-            v1.0 Institutional
+          <span style={{ color: '#444444' }}>|</span>
+          <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', color: '#ffb703' }}>
+            <span>🖥️ Bloomberg Anywhere Remote Login</span>
+          </div>
+          <span style={{ color: '#444444' }}>|</span>
+          <span style={{ cursor: 'pointer' }} onClick={() => navigate('/settings')}>
+            Bloomberg Customer Support
           </span>
         </div>
 
-        {/* Global Market Sessions Indicators */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          background: 'rgba(0,0,0,0.25)',
-          padding: '2px 6px',
-          borderRadius: '3px',
-          border: '1px solid rgba(255,255,255,0.08)'
-        }}>
-          <span style={{ fontSize: '10px', color: '#94a3b8', textTransform: 'uppercase' }}>Sessions:</span>
-          {sessions.map(s => (
-            <div
-              key={s.id}
-              title={`${s.city} (${s.hoursUtc}) - ${s.isOpen ? 'OPEN' : 'CLOSED'}`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '3px',
-                fontSize: '10px',
-                padding: '1px 4px',
-                borderRadius: '2px',
-                backgroundColor: s.isOpen ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                color: s.isOpen ? '#4ade80' : '#64748b',
-                fontWeight: s.isOpen ? 700 : 500
-              }}
-            >
-              <span style={{
-                width: '5px',
-                height: '5px',
-                borderRadius: '50%',
-                backgroundColor: s.isOpen ? '#22c55e' : '#475569'
-              }} />
-              <span>{s.city.split(' ')[0]}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Live Clock & Timezone Selector */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ position: 'relative' }}>
-            <button
-              onClick={() => setShowTzMenu(!showTzMenu)}
-              style={{
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                color: '#f8fafc',
-                padding: '2px 6px',
-                fontSize: '11px',
-                cursor: 'pointer'
-              }}
-              title="Click to change timezone"
-            >
-              <Clock size={12} style={{ color: '#38bdf8' }} />
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
-                {formatInTimezone(currentTime, timeZone, 'time')}
-              </span>
-              <span style={{ color: '#94a3b8', fontSize: '10px' }}>
-                ({timeZone === 'Asia/Kolkata' ? 'IST' : timeZone})
-              </span>
-              <ChevronDown size={11} />
-            </button>
-
-            {showTzMenu && (
-              <div style={{
-                position: 'absolute',
-                top: '100%',
-                right: 0,
-                marginTop: '4px',
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: '3px',
-                boxShadow: 'var(--shadow-card)',
-                zIndex: 1000,
-                minWidth: '220px',
-                padding: '4px 0'
-              }}>
-                <div style={{
-                  padding: '4px 8px',
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  color: 'var(--text-muted)',
-                  borderBottom: '1px solid var(--border-subtle)'
-                }}>
-                  SELECT TERMINAL TIMEZONE
-                </div>
-                {TIMEZONES.map(tz => (
-                  <div
-                    key={tz.id}
-                    onClick={() => {
-                      setTimeZone(tz.id);
-                      setShowTzMenu(false);
-                    }}
-                    style={{
-                      padding: '4px 8px',
-                      cursor: 'pointer',
-                      fontSize: '11px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      backgroundColor: timeZone === tz.id ? 'var(--bg-table-selected)' : 'transparent'
-                    }}
-                    onMouseEnter={(e) => {
-                      if (timeZone !== tz.id) e.currentTarget.style.backgroundColor = 'var(--bg-table-hover)';
-                    }}
-                    onMouseLeave={(e) => {
-                      if (timeZone !== tz.id) e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    <span>{tz.label}</span>
-                    {timeZone === tz.id && <span style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>✓</span>}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Connection & Data Mode Status */}
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px',
-            fontSize: '10px',
-            padding: '2px 6px',
-            borderRadius: '2px',
-            backgroundColor: connectionStatus === 'connected' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(234, 179, 8, 0.15)',
-            border: `1px solid ${connectionStatus === 'connected' ? 'rgba(34, 197, 94, 0.4)' : 'rgba(234, 179, 8, 0.4)'}`,
-            color: connectionStatus === 'connected' ? '#4ade80' : '#facc15'
-          }}>
-            <Radio size={11} className={connectionStatus === 'connected' ? '' : 'pulse'} />
-            <span style={{ fontWeight: 700 }}>
-              {connectionStatus === 'connected' ? 'FEED: LIVE WS' : 'FEED: VERIFIED DEMO'}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {/* Real-time streaming status */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '10px' }}>
+            <span style={{
+              width: '6px',
+              height: '6px',
+              borderRadius: '50%',
+              backgroundColor: connectionStatus === 'connected' ? '#22c55e' : '#f59e0b'
+            }} />
+            <span style={{ color: '#cccccc' }}>
+              {connectionStatus === 'connected' ? 'STREAM: LIVE' : 'STREAM: REALTIME DEMO'}
             </span>
           </div>
 
-          {/* Refresh Action */}
-          <button
-            onClick={handleRefresh}
-            style={{
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.15)',
-              color: '#f8fafc',
-              padding: '2px 5px'
-            }}
-            title="Refresh market and calendar feeds"
-          >
-            <RefreshCw size={11} className={isRefreshing ? 'spin' : ''} />
-          </button>
+          {/* Timezone & Clock */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#cccccc', fontFamily: 'var(--font-mono)' }}>
+            <Clock size={11} />
+            <span>{formatInTimezone(currentTime, timeZone, 'time')}</span>
+            <span style={{ fontSize: '10px', color: '#888888' }}>
+              ({timeZone === 'Asia/Kolkata' ? 'IST' : timeZone})
+            </span>
+          </div>
 
-          {/* Theme Toggle */}
+          {/* Theme switcher */}
           <button
             onClick={toggleTheme}
             style={{
               background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.15)',
-              color: '#f8fafc',
-              padding: '2px 6px',
+              border: 'none',
+              color: '#cccccc',
+              cursor: 'pointer',
+              padding: '2px',
               display: 'flex',
               alignItems: 'center',
               gap: '4px'
             }}
-            title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} theme`}
+            title="Toggle theme"
           >
             {theme === 'light' ? <Moon size={12} /> : <Sun size={12} />}
-            <span style={{ fontSize: '10px' }}>{theme === 'light' ? 'Dark' : 'Light'}</span>
           </button>
         </div>
       </div>
+
+      {/* 2. Main Logo & Actions Bar */}
+      <div style={{
+        padding: '12px 24px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+          <NavLink
+            to="/"
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: '32px',
+              fontWeight: 900,
+              letterSpacing: '-1.5px',
+              color: '#ffffff',
+              textDecoration: 'none',
+              lineHeight: 1
+            }}
+          >
+            Bloomberg
+          </NavLink>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <span
+            onClick={() => navigate('/settings')}
+            style={{
+              fontSize: '13px',
+              fontWeight: 600,
+              color: '#ffffff',
+              cursor: 'pointer'
+            }}
+          >
+            Sign In
+          </span>
+
+          <button
+            className="btn-subscribe"
+            onClick={() => navigate('/settings')}
+          >
+            Subscribe
+          </button>
+
+          <button
+            onClick={() => setSearchOpen(!searchOpen)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#ffffff',
+              cursor: 'pointer',
+              padding: '4px',
+              display: 'flex',
+              alignItems: 'center'
+            }}
+            title="Search Bloomberg"
+          >
+            <Search size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Primary Bloomberg Navigation Bar */}
+      <nav style={{
+        borderTop: '1px solid var(--border-header)',
+        borderBottom: '1px solid var(--border-header)',
+        padding: '0 24px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        fontSize: '13px',
+        overflowX: 'auto',
+        whiteSpace: 'nowrap'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+          {/* Live TV */}
+          <NavLink
+            to="/news"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '10px 12px',
+              color: '#ffffff',
+              fontWeight: 700,
+              textDecoration: 'none'
+            }}
+          >
+            <span className="live-dot" />
+            <span>Live TV</span>
+          </NavLink>
+
+          {/* Markets with Mega Menu Trigger */}
+          <div
+            style={{ position: 'relative' }}
+            ref={megaMenuRef}
+          >
+            <button
+              onClick={() => setMarketsMenuOpen(!marketsMenuOpen)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#ffffff',
+                fontWeight: 700,
+                padding: '10px 12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                cursor: 'pointer',
+                borderBottom: marketsMenuOpen || location.pathname === '/markets' ? '2px solid #ffffff' : '2px solid transparent'
+              }}
+            >
+              <span>Markets</span>
+              <ChevronDown size={12} style={{ transform: marketsMenuOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
+            </button>
+
+            {/* MEGA MENU DROPDOWN (Matches Screenshot 1 Exactly!) */}
+            {marketsMenuOpen && (
+              <div style={{
+                position: 'fixed',
+                left: 0,
+                right: 0,
+                top: '90px',
+                backgroundColor: 'var(--bg-mega-menu)',
+                color: '#ffffff',
+                borderBottom: '1px solid #333333',
+                boxShadow: 'var(--shadow-mega)',
+                padding: '24px 32px 30px 32px',
+                zIndex: 9999,
+                display: 'grid',
+                gridTemplateColumns: '160px 160px 1fr 240px',
+                gap: '32px',
+                alignItems: 'start'
+              }}>
+                {/* Column 1: News */}
+                <div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#888888', marginBottom: '12px' }}>
+                    News
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                    <span onClick={() => { navigate('/news'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Deals</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Fixed Income</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>ETFs</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>FX</span>
+                    <span onClick={() => { navigate('/calendar'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#38bdf8', fontWeight: 600 }}>Economic Calendar</span>
+                    <span onClick={() => { navigate('/companies'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Private Markets</span>
+                  </div>
+                </div>
+
+                {/* Column 2: Data */}
+                <div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#888888', marginBottom: '12px' }}>
+                    Data
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Stocks</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Futures</span>
+                    <span onClick={() => { navigate('/india-economy'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Rates & Bonds</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Currencies</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Commodities</span>
+                    <span onClick={() => { navigate('/companies'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Sectors</span>
+                    <span onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }} style={{ cursor: 'pointer', color: '#e5e5e5' }}>Energy</span>
+                  </div>
+                </div>
+
+                {/* Column 3: Top Securities Cards Grid (Screenshot 1) */}
+                <div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#888888', marginBottom: '12px' }}>
+                    Top Securities
+                  </div>
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
+                    gap: '10px'
+                  }}>
+                    {topSecurities.map((sec) => (
+                      <div
+                        key={sec.symbol}
+                        onClick={() => { navigate('/markets'); setMarketsMenuOpen(false); }}
+                        style={{
+                          backgroundColor: '#1f1f1f',
+                          borderRadius: '4px',
+                          padding: '8px 10px',
+                          cursor: 'pointer',
+                          transition: 'background-color 0.15s'
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#292929'}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1f1f1f'}
+                      >
+                        <div style={{ fontSize: '11px', color: '#cccccc', fontWeight: 600 }}>{sec.symbol}</div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff', margin: '2px 0', fontFamily: 'var(--font-mono)' }}>
+                          {sec.price}
+                        </div>
+                        <div style={{
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: sec.up ? '#22c55e' : '#ef4444',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '2px'
+                        }}>
+                          <span>{sec.up ? '▲' : '▼'}</span>
+                          <span>{Math.abs(sec.changePercent)}%</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Column 4: Track Watchlist Promo (Screenshot 1) */}
+                <div style={{
+                  borderLeft: '1px solid #292929',
+                  paddingLeft: '24px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                  height: '100%'
+                }}>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#ffffff', lineHeight: 1.4, marginBottom: '14px' }}>
+                    Track your portfolio from anywhere with a Bloomberg Watchlist
+                  </div>
+                  <button
+                    onClick={() => { navigate('/watchlist'); setMarketsMenuOpen(false); }}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      color: '#000000',
+                      border: 'none',
+                      borderRadius: '4px',
+                      padding: '8px 14px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      width: 'fit-content'
+                    }}
+                  >
+                    <Plus size={14} />
+                    <span>Create Watchlist</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Other Bloomberg Nav Links */}
+          <NavLink
+            to="/"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Finance
+          </NavLink>
+
+          <NavLink
+            to="/calendar"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Economics
+          </NavLink>
+
+          <NavLink
+            to="/companies"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Industries
+          </NavLink>
+
+          <NavLink
+            to="/impact-intelligence"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Tech & AI
+          </NavLink>
+
+          <NavLink
+            to="/geopolitics"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Politics
+          </NavLink>
+
+          <NavLink
+            to="/india-economy"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Businessweek
+          </NavLink>
+
+          <NavLink
+            to="/news"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Opinion
+          </NavLink>
+
+          <NavLink
+            to="/watchlist"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Watchlist
+          </NavLink>
+
+          <NavLink
+            to="/alerts"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Alerts
+          </NavLink>
+
+          <NavLink
+            to="/settings"
+            style={({ isActive }) => ({
+              padding: '10px 12px',
+              color: isActive ? '#ffffff' : '#cccccc',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: isActive ? '2px solid #ffffff' : '2px solid transparent'
+            })}
+          >
+            Settings
+          </NavLink>
+        </div>
+
+        {/* Edition Selector on Right */}
+        <div style={{ position: 'relative' }}>
+          <button
+            onClick={() => setShowEditionMenu(!showEditionMenu)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#ffffff',
+              fontSize: '12px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '8px 0'
+            }}
+          >
+            <span>{edition}</span>
+            <ChevronDown size={11} />
+          </button>
+
+          {showEditionMenu && (
+            <div style={{
+              position: 'absolute',
+              right: 0,
+              top: '100%',
+              backgroundColor: '#1f1f1f',
+              border: '1px solid #333333',
+              borderRadius: '4px',
+              minWidth: '150px',
+              zIndex: 1000,
+              boxShadow: 'var(--shadow-mega)'
+            }}>
+              {['Asia Edition', 'US Edition', 'Europe Edition', 'Middle East', 'India Edition'].map(ed => (
+                <div
+                  key={ed}
+                  onClick={() => {
+                    setEdition(ed);
+                    setShowEditionMenu(false);
+                    if (ed === 'India Edition') setTimeZone('Asia/Kolkata');
+                    if (ed === 'US Edition') setTimeZone('America/New_York');
+                    if (ed === 'Europe Edition') setTimeZone('Europe/London');
+                  }}
+                  style={{
+                    padding: '8px 12px',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    color: edition === ed ? '#38bdf8' : '#ffffff',
+                    fontWeight: edition === ed ? 700 : 400
+                  }}
+                >
+                  {ed}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </nav>
+
+      {/* Global Search Bar (Toggleable) */}
+      {searchOpen && (
+        <div style={{
+          backgroundColor: '#111111',
+          borderBottom: '1px solid #333333',
+          padding: '12px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px'
+        }}>
+          <Search size={16} color="#888888" />
+          <input
+            type="text"
+            placeholder="Search Bloomberg news, markets, companies, tickers..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                navigate(`/news?q=${encodeURIComponent(searchQuery)}`);
+                setSearchOpen(false);
+              }
+            }}
+            autoFocus
+            style={{
+              flex: 1,
+              backgroundColor: 'transparent',
+              border: 'none',
+              color: '#ffffff',
+              fontSize: '14px',
+              outline: 'none'
+            }}
+          />
+          <button
+            onClick={() => setSearchOpen(false)}
+            style={{ background: 'transparent', border: 'none', color: '#888888', cursor: 'pointer' }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

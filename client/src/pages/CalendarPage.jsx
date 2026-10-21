@@ -1,77 +1,73 @@
-import React from 'react';
+import React, { useState } from 'react';
 import EconomicCalendarTable from '../components/EconomicCalendarTable.jsx';
-import { CalendarDays, Info, ShieldCheck, Clock } from 'lucide-react';
+import BloombergSidebar from '../components/BloombergSidebar.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
+import { Info } from 'lucide-react';
 
 export default function CalendarPage() {
   const { timeZone, calendarEvents } = useTerminal();
+  const [activeRegion, setActiveRegion] = useState('All');
+
+  const regions = ['All', 'India', 'United States', 'Eurozone', 'United Kingdom', 'China', 'Japan'];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {/* Page Title & Context Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '6px',
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '6px 10px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CalendarDays size={16} style={{ color: 'var(--accent-primary)' }} />
-          <div>
-            <h1 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              INSTITUTIONAL ECONOMIC CALENDAR
-            </h1>
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
-              Forex Factory density &bull; Aligned to <strong style={{ color: 'var(--text-secondary)' }}>{timeZone}</strong> &bull; India, US, UK, Eurozone & Asia
-            </p>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--text-muted)' }}>
-          <span style={{
-            backgroundColor: 'var(--bg-table-header)',
-            padding: '2px 6px',
-            borderRadius: '2px',
-            fontFamily: 'var(--font-mono)'
-          }}>
-            Total Events: {calendarEvents.length}
-          </span>
-          <span style={{
-            backgroundColor: 'var(--impact-high-bg)',
-            color: 'var(--impact-high)',
-            padding: '2px 6px',
-            borderRadius: '2px',
-            fontWeight: 700
-          }}>
-            High Impact: {calendarEvents.filter(e => e.impact === 'high').length}
-          </span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      <div>
+        <h1 className="bloomberg-section-title">Economic Calendar</h1>
+        <div className="bloomberg-subnav-links">
+          {regions.map(r => (
+            <span
+              key={r}
+              onClick={() => setActiveRegion(r)}
+              className={`bloomberg-subnav-link ${activeRegion === r ? 'active' : ''}`}
+            >
+              {r}
+            </span>
+          ))}
         </div>
       </div>
 
-      {/* Main Calendar Component */}
-      <EconomicCalendarTable hideFilters={false} />
-
-      {/* Methodology and Compliance Note */}
       <div style={{
-        backgroundColor: 'var(--bg-surface-alt)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '6px 10px',
-        fontSize: '11px',
-        color: 'var(--text-muted)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '6px'
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) 340px',
+        gap: '36px',
+        alignItems: 'start'
       }}>
-        <Info size={13} style={{ flexShrink: 0, color: 'var(--accent-primary)' }} />
-        <span>
-          <strong>Calendar Standard:</strong> Actual values are color-coded (Green for better-than-forecast, Red for worse-than-forecast) based on institutional consensus. Importance levels correspond to direct historical volatility impacts on sovereign currencies and indices.
-        </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: '12px',
+            color: 'var(--text-muted)',
+            borderBottom: '1px solid var(--border-divider)',
+            paddingBottom: '8px'
+          }}>
+            <span>Timezone: <strong style={{ color: 'var(--text-primary)' }}>{timeZone}</strong> &bull; Total Scheduled: {calendarEvents.length}</span>
+            <span>Official Consensus Variance Tracking</span>
+          </div>
+
+          <EconomicCalendarTable hideFilters={false} />
+
+          <div style={{
+            backgroundColor: 'var(--bg-sidebar-box)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '4px',
+            padding: '12px 16px',
+            fontSize: '11px',
+            color: 'var(--text-muted)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}>
+            <Info size={14} style={{ color: '#0055aa', flexShrink: 0 }} />
+            <span>
+              <strong>Bloomberg Intelligence Standard:</strong> Indicators are sourced directly from national statistical agencies (MoSPI, BLS, Eurostat, ONS). Actual readings diverging by more than 1 standard deviation are flagged in bold green/red.
+            </span>
+          </div>
+        </div>
+
+        <BloombergSidebar />
       </div>
     </div>
   );

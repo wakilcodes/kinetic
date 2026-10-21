@@ -5,11 +5,7 @@ import {
   Bookmark,
   ExternalLink,
   Search,
-  Filter,
   Sparkles,
-  Tag,
-  Clock,
-  Radio,
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
@@ -30,7 +26,7 @@ const CATEGORIES = [
   'Company earnings'
 ];
 
-export default function NewsWireTable({ limit, compact = false }) {
+export default function NewsWireTable({ limit }) {
   const { newsFeed, timeZone, bookmarks, toggleBookmark, isBookmarked } = useTerminal();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -60,18 +56,16 @@ export default function NewsWireTable({ limit, compact = false }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       {/* Category Pills & Search */}
       <div style={{
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '5px 8px',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '6px'
+        gap: '8px',
+        borderBottom: '1px solid var(--border-divider)',
+        paddingBottom: '8px'
       }}>
         <div style={{
           display: 'flex',
@@ -87,12 +81,14 @@ export default function NewsWireTable({ limit, compact = false }) {
               onClick={() => setSelectedCategory(cat)}
               style={{
                 fontSize: '11px',
-                padding: '2px 7px',
-                backgroundColor: selectedCategory === cat ? 'var(--accent-primary)' : 'var(--bg-surface)',
-                color: selectedCategory === cat ? '#ffffff' : 'var(--text-secondary)',
-                borderColor: selectedCategory === cat ? 'var(--accent-primary)' : 'var(--border-subtle)',
-                fontWeight: selectedCategory === cat ? 700 : 400,
-                whiteSpace: 'nowrap'
+                padding: '3px 10px',
+                borderRadius: '12px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: selectedCategory === cat ? '#000000' : 'transparent',
+                color: selectedCategory === cat ? '#ffffff' : 'var(--text-muted)',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer'
               }}
             >
               {cat}
@@ -101,14 +97,14 @@ export default function NewsWireTable({ limit, compact = false }) {
         </div>
 
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <Search size={11} style={{ position: 'absolute', left: '6px', color: 'var(--text-muted)' }} />
+          <Search size={12} style={{ position: 'absolute', left: '8px', color: 'var(--text-muted)' }} />
           <input
             type="text"
-            placeholder="Search news headline..."
+            placeholder="Search Bloomberg Wire..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
-              paddingLeft: '20px',
+              paddingLeft: '26px',
               width: '160px',
               fontSize: '11px'
             }}
@@ -116,22 +112,18 @@ export default function NewsWireTable({ limit, compact = false }) {
         </div>
       </div>
 
-      {/* News Feed List (Compact Terminal Wire) */}
+      {/* News Feed Stream */}
       <div style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '3px',
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '2px'
+        gap: '6px'
       }}>
         {filtered.length === 0 ? (
-          <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
             No financial stories found for selected category.
           </div>
         ) : (
-          filtered.map(item => {
+          filtered.map((item, idx) => {
             const bookmarked = isBookmarked(item.id);
             const isExpanded = !!expandedNews[item.id];
 
@@ -140,65 +132,53 @@ export default function NewsWireTable({ limit, compact = false }) {
                 key={item.id}
                 style={{
                   borderBottom: '1px solid var(--border-divider)',
-                  padding: '4px 6px',
-                  backgroundColor: isExpanded ? 'var(--bg-table-selected)' : 'transparent',
-                  transition: 'background-color 0.1s'
+                  paddingBottom: '10px',
+                  paddingTop: '4px'
                 }}
               >
-                {/* Main line: Time, Publisher, Impact, Title, Bookmark */}
                 <div style={{
                   display: 'flex',
                   alignItems: 'baseline',
                   justifyContent: 'space-between',
-                  gap: '8px',
-                  fontSize: '12px'
+                  gap: '12px'
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flex: 1, minWidth: 0 }}>
                     <span style={{
                       fontFamily: 'var(--font-mono)',
-                      fontSize: '10px',
-                      color: 'var(--text-muted)',
+                      fontSize: '11px',
+                      color: idx === 0 ? '#d00000' : 'var(--text-muted)',
+                      fontWeight: 700,
                       flexShrink: 0
                     }}>
-                      {formatInTimezone(item.publishedAt, timeZone, 'short-time')}
+                      {idx === 0 ? 'LIVE' : formatInTimezone(item.publishedAt, timeZone, 'short-time')}
                     </span>
 
                     <span style={{
-                      fontSize: '9px',
-                      fontWeight: 700,
-                      padding: '1px 3px',
-                      borderRadius: '2px',
-                      backgroundColor: 'var(--bg-table-header)',
-                      color: 'var(--text-secondary)',
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      color: '#0055aa',
                       flexShrink: 0,
                       textTransform: 'uppercase'
                     }}>
                       {item.publisher.split('/')[0].trim()}
                     </span>
 
-                    {item.impact === 'high' && (
-                      <span className="badge badge-impact-high" style={{ flexShrink: 0 }}>
-                        FLASH
-                      </span>
-                    )}
-
                     <span
                       onClick={() => toggleExpand(item.id)}
                       style={{
-                        fontWeight: item.impact === 'high' ? 700 : 500,
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '14px',
+                        fontWeight: 800,
                         color: 'var(--text-primary)',
                         cursor: 'pointer',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: isExpanded ? 'normal' : 'nowrap'
+                        lineHeight: 1.25
                       }}
-                      title="Click to view story details"
                     >
                       {item.title}
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                     <button
                       onClick={() => toggleBookmark(item.id)}
                       style={{
@@ -210,7 +190,7 @@ export default function NewsWireTable({ limit, compact = false }) {
                       }}
                       title={bookmarked ? 'Remove bookmark' : 'Bookmark story'}
                     >
-                      <Bookmark size={12} fill={bookmarked ? '#eab308' : 'none'} />
+                      <Bookmark size={13} fill={bookmarked ? '#eab308' : 'none'} />
                     </button>
 
                     <button
@@ -220,11 +200,11 @@ export default function NewsWireTable({ limit, compact = false }) {
                         background: 'transparent',
                         padding: '1px',
                         cursor: 'pointer',
-                        color: 'var(--accent-primary)'
+                        color: '#0055aa'
                       }}
-                      title="Analyze with Market Impact Engine"
+                      title="Analyze with AI Market Impact"
                     >
-                      <Sparkles size={12} />
+                      <Sparkles size={13} />
                     </button>
 
                     <button
@@ -237,25 +217,23 @@ export default function NewsWireTable({ limit, compact = false }) {
                         color: 'var(--text-muted)'
                       }}
                     >
-                      {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                      {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                     </button>
                   </div>
                 </div>
 
-                {/* Expanded Story Summary & Tags */}
                 {isExpanded && (
                   <div style={{
-                    marginTop: '6px',
-                    padding: '6px 8px',
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: '2px',
-                    fontSize: '11px',
+                    marginTop: '8px',
+                    padding: '12px 14px',
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    borderRadius: '4px',
+                    fontSize: '12px',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '5px'
+                    gap: '6px'
                   }}>
-                    <p style={{ color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                    <p style={{ color: 'var(--text-secondary)', lineHeight: 1.45, margin: 0 }}>
                       {item.summary}
                     </p>
 
@@ -264,52 +242,34 @@ export default function NewsWireTable({ limit, compact = false }) {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       flexWrap: 'wrap',
-                      gap: '6px',
+                      gap: '8px',
                       fontSize: '10px',
                       color: 'var(--text-muted)',
                       borderTop: '1px solid var(--border-divider)',
-                      paddingTop: '4px'
+                      paddingTop: '6px',
+                      marginTop: '4px'
                     }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span>Published: {formatInTimezone(item.publishedAt, timeZone, 'datetime')}</span>
                         <span>&bull;</span>
-                        <span>Ingested: {formatInTimezone(item.ingestedAt, timeZone, 'time')}</span>
-                        <span>&bull;</span>
-                        <span>Topic: <strong style={{ color: 'var(--text-secondary)' }}>{item.category}</strong></span>
+                        <span>Category: <strong style={{ color: 'var(--text-primary)' }}>{item.category}</strong></span>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        {item.relatedInstruments?.map(sym => (
-                          <span
-                            key={sym}
-                            style={{
-                              backgroundColor: 'var(--bg-table-header)',
-                              color: 'var(--accent-primary)',
-                              padding: '1px 4px',
-                              borderRadius: '2px',
-                              fontWeight: 700
-                            }}
-                          >
-                            {sym}
-                          </span>
-                        ))}
-
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '2px',
-                            color: 'var(--accent-primary)',
-                            marginLeft: '4px'
-                          }}
-                        >
-                          <span>Official Source</span>
-                          <ExternalLink size={10} />
-                        </a>
-                      </div>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                          color: '#0055aa',
+                          fontWeight: 700
+                        }}
+                      >
+                        <span>Official Story Link</span>
+                        <ExternalLink size={10} />
+                      </a>
                     </div>
                   </div>
                 )}

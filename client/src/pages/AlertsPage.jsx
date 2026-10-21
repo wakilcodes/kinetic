@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import { Bell, Plus, Trash2, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
+import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import { Bell, Plus, Trash2 } from 'lucide-react';
 
 export default function AlertsPage() {
   const { alerts, addAlert, removeAlert, marketQuotes } = useTerminal();
 
-  // New alert form states
-  const [alertType, setAlertType] = useState('price'); // 'price' | 'news'
+  const [alertType, setAlertType] = useState('price');
   const [symbol, setSymbol] = useState('USDINR');
   const [condition, setCondition] = useState('above');
   const [targetValue, setTargetValue] = useState('84.20');
@@ -30,200 +30,182 @@ export default function AlertsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {/* Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '6px',
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '6px 10px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Bell size={16} style={{ color: 'var(--accent-primary)' }} />
-          <div>
-            <h1 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              TERMINAL ALERTS & EVENT REMINDERS
-            </h1>
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
-              Real-time threshold triggers, economic release countdowns, and keyword monitors
-            </p>
-          </div>
-        </div>
-
-        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-          <span>{alerts.length} active triggers</span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      <div>
+        <h1 className="bloomberg-section-title">Terminal Alerts</h1>
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+          Real-time price threshold triggers, news keyword monitors, and release countdowns
         </div>
       </div>
 
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-        gap: '8px',
+        gridTemplateColumns: 'minmax(0, 1fr) 340px',
+        gap: '36px',
         alignItems: 'start'
       }}>
-        {/* Create Alert Panel */}
-        <div className="panel-card">
-          <div className="panel-header">
-            <span>CONFIGURE NEW REAL-TIME ALERT</span>
-          </div>
-          <form onSubmit={handleCreateAlert} className="panel-content" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', gap: '4px' }}>
-              <button
-                type="button"
-                onClick={() => setAlertType('price')}
-                style={{
-                  flex: 1,
-                  fontSize: '11px',
-                  backgroundColor: alertType === 'price' ? 'var(--accent-primary)' : 'var(--bg-surface)',
-                  color: alertType === 'price' ? '#ffffff' : 'var(--text-secondary)'
-                }}
-              >
-                Price Threshold
-              </button>
-              <button
-                type="button"
-                onClick={() => setAlertType('news')}
-                style={{
-                  flex: 1,
-                  fontSize: '11px',
-                  backgroundColor: alertType === 'news' ? 'var(--accent-primary)' : 'var(--bg-surface)',
-                  color: alertType === 'news' ? '#ffffff' : 'var(--text-secondary)'
-                }}
-              >
-                News Keyword
-              </button>
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Configure Alert Form */}
+          <div style={{
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '4px',
+            padding: '20px',
+            backgroundColor: 'var(--bg-surface)'
+          }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '14px' }}>
+              Create New Real-Time Alert
+            </h3>
 
-            {alertType === 'price' ? (
-              <>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <label style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)' }}>INSTRUMENT</label>
-                  <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
-                    {marketQuotes.map(m => (
-                      <option key={m.symbol} value={m.symbol}>{m.symbol} — {m.name}</option>
-                    ))}
-                  </select>
-                </div>
+            <form onSubmit={handleCreateAlert} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => setAlertType('price')}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '16px',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: alertType === 'price' ? '#000000' : 'transparent',
+                    color: alertType === 'price' ? '#ffffff' : 'var(--text-muted)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Price Threshold
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAlertType('news')}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '16px',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: alertType === 'news' ? '#000000' : 'transparent',
+                    color: alertType === 'news' ? '#ffffff' : 'var(--text-muted)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  News Keyword
+                </button>
+              </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <label style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)' }}>TRIGGER IF</label>
-                    <select value={condition} onChange={(e) => setCondition(e.target.value)}>
-                      <option value="above">Crosses Above (&gt;=)</option>
-                      <option value="below">Crosses Below (&lt;=)</option>
+              {alertType === 'price' ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr', gap: '10px' }}>
+                  <div>
+                    <label style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-muted)' }}>SECURITY</label>
+                    <select value={symbol} onChange={(e) => setSymbol(e.target.value)} style={{ width: '100%', marginTop: '4px' }}>
+                      {marketQuotes.map(m => (
+                        <option key={m.symbol} value={m.symbol}>{m.symbol} ({m.name})</option>
+                      ))}
                     </select>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <label style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)' }}>PRICE TARGET</label>
+
+                  <div>
+                    <label style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-muted)' }}>CONDITION</label>
+                    <select value={condition} onChange={(e) => setCondition(e.target.value)} style={{ width: '100%', marginTop: '4px' }}>
+                      <option value="above">Above (&gt;=)</option>
+                      <option value="below">Below (&lt;=)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-muted)' }}>TARGET</label>
                     <input
                       type="number"
                       step="any"
                       value={targetValue}
                       onChange={(e) => setTargetValue(e.target.value)}
+                      style={{ width: '100%', marginTop: '4px' }}
                     />
                   </div>
                 </div>
-              </>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <label style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)' }}>KEYWORD OR PHRASE</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Sanctions, Crude, RBI, Repo"
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                />
-              </div>
-            )}
+              ) : (
+                <div>
+                  <label style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-muted)' }}>KEYWORD OR PHRASE</label>
+                  <input
+                    type="text"
+                    value={keyword}
+                    onChange={(e) => setKeyword(e.target.value)}
+                    placeholder="e.g. Sanctions, Crude, RBI"
+                    style={{ width: '100%', marginTop: '4px' }}
+                  />
+                </div>
+              )}
 
-            <button
-              type="submit"
-              style={{
-                backgroundColor: 'var(--accent-primary)',
-                color: '#ffffff',
-                border: 'none',
-                padding: '5px',
-                fontWeight: 700,
-                marginTop: '4px',
-                justifyContent: 'center'
-              }}
-            >
-              <Plus size={12} /> Set Alert Trigger
-            </button>
-          </form>
-        </div>
-
-        {/* Active Alerts List */}
-        <div className="panel-card" style={{ gridColumn: 'span 2' }}>
-          <div className="panel-header">
-            <span>ACTIVE ALERTS & NOTIFICATION LISTENERS</span>
-            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{alerts.length} Rules Active</span>
+              <button
+                type="submit"
+                className="btn-pill-black"
+                style={{ width: 'fit-content', marginTop: '4px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              >
+                <Plus size={13} />
+                <span>Save Alert Rule</span>
+              </button>
+            </form>
           </div>
-          <div className="panel-content" style={{ padding: '6px' }}>
+
+          {/* Active Alerts */}
+          <div>
+            <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '12px' }}>
+              Active Notification Triggers ({alerts.length})
+            </div>
+
             {alerts.length === 0 ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
-                No active alerts. Add a price threshold or click the bell on any Economic Calendar release.
+              <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-subtle)' }}>
+                No active alerts set. Add price thresholds or release reminders.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {alerts.map(al => (
                   <div
                     key={al.id}
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '6px 8px',
-                      backgroundColor: 'var(--bg-surface)',
                       border: '1px solid var(--border-subtle)',
-                      borderRadius: '2px',
-                      fontSize: '11px'
+                      borderRadius: '4px',
+                      padding: '12px 16px',
+                      backgroundColor: 'var(--bg-surface)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span className="badge badge-realtime" style={{ textTransform: 'uppercase' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontSize: '10px', fontWeight: 800, backgroundColor: '#000000', color: '#ffffff', padding: '2px 6px', borderRadius: '2px', textTransform: 'uppercase' }}>
                         {al.type}
                       </span>
                       {al.type === 'price' && (
-                        <span>
-                          <strong>{al.symbol}</strong> triggers when price is <strong>{al.condition}</strong> {al.value}
+                        <span style={{ fontSize: '13px' }}>
+                          <strong>{al.symbol}</strong> when price is <strong>{al.condition}</strong> {al.value}
                         </span>
                       )}
                       {al.type === 'calendar' && (
-                        <span>
-                          Reminder set for: <strong>{al.title}</strong> ({al.currency})
+                        <span style={{ fontSize: '13px' }}>
+                          Release Reminder: <strong>{al.title}</strong>
                         </span>
                       )}
                       {al.type === 'news' && (
-                        <span>
-                          Wire monitor: Matches keyword <strong>"{al.keyword}"</strong>
+                        <span style={{ fontSize: '13px' }}>
+                          Keyword monitor: <strong>"{al.keyword}"</strong>
                         </span>
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                        {new Date(al.createdAt).toLocaleTimeString()}
-                      </span>
-                      <button
-                        onClick={() => removeAlert(al.id)}
-                        style={{ border: 'none', background: 'transparent', color: 'var(--color-red)', padding: '2px' }}
-                        title="Delete alert"
-                      >
-                        <Trash2 size={12} />
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => removeAlert(al.id)}
+                      style={{ background: 'transparent', border: 'none', color: '#d00000', cursor: 'pointer' }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                 ))}
               </div>
             )}
           </div>
         </div>
+
+        <BloombergSidebar />
       </div>
     </div>
   );

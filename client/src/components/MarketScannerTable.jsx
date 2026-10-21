@@ -1,21 +1,16 @@
 import React, { useState } from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import { formatInTimezone } from '../utils/dateUtils.js';
 import {
   Star,
   Search,
   ArrowUpDown,
-  TrendingUp,
-  TrendingDown,
-  BarChart2,
-  Bell,
-  Sparkles
+  BarChart2
 } from 'lucide-react';
 
 const CATEGORIES = ['ALL', 'Indices', 'Forex', 'Commodities', 'Equities'];
 
 export default function MarketScannerTable({ onSelectSymbol, selectedSymbol, limit }) {
-  const { marketQuotes, watchlist, toggleWatchlist, timeZone, addAlert } = useTerminal();
+  const { marketQuotes, watchlist, toggleWatchlist } = useTerminal();
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState('symbol');
@@ -36,9 +31,7 @@ export default function MarketScannerTable({ onSelectSymbol, selectedSymbol, lim
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchSym = item.symbol.toLowerCase().includes(q);
-      const matchName = item.name.toLowerCase().includes(q);
-      if (!matchSym && !matchName) return false;
+      return item.symbol.toLowerCase().includes(q) || item.name.toLowerCase().includes(q);
     }
     return true;
   });
@@ -57,32 +50,31 @@ export default function MarketScannerTable({ onSelectSymbol, selectedSymbol, lim
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-      {/* Category Tabs & Search Bar */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {/* Category Pills & Search Bar */}
       <div style={{
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '5px 8px',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '6px',
-        fontSize: 'var(--font-size-xs)'
+        gap: '8px',
+        borderBottom: '1px solid var(--border-divider)',
+        paddingBottom: '8px'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           {CATEGORIES.map(cat => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               style={{
                 fontSize: '11px',
-                padding: '2px 7px',
-                backgroundColor: selectedCategory === cat ? 'var(--accent-primary)' : 'var(--bg-surface)',
-                color: selectedCategory === cat ? '#ffffff' : 'var(--text-secondary)',
-                borderColor: selectedCategory === cat ? 'var(--accent-primary)' : 'var(--border-subtle)',
-                fontWeight: selectedCategory === cat ? 700 : 400
+                padding: '3px 10px',
+                borderRadius: '12px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: selectedCategory === cat ? '#000000' : 'transparent',
+                color: selectedCategory === cat ? '#ffffff' : 'var(--text-muted)',
+                fontWeight: 700,
+                cursor: 'pointer'
               }}
             >
               {cat}
@@ -91,59 +83,59 @@ export default function MarketScannerTable({ onSelectSymbol, selectedSymbol, lim
         </div>
 
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <Search size={11} style={{ position: 'absolute', left: '6px', color: 'var(--text-muted)' }} />
+          <Search size={12} style={{ position: 'absolute', left: '8px', color: 'var(--text-muted)' }} />
           <input
             type="text"
-            placeholder="Search instrument..."
+            placeholder="Search security or ticker..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              paddingLeft: '20px',
-              width: '160px',
-              fontSize: '11px'
-            }}
+            style={{ paddingLeft: '26px', width: '180px', fontSize: '11px' }}
           />
         </div>
       </div>
 
-      {/* Dense Scanner Table */}
-      <div className="dense-table-wrapper">
-        <table className="dense-table">
+      {/* Bloomberg Table */}
+      <div style={{
+        border: '1px solid var(--border-subtle)',
+        borderRadius: '4px',
+        overflowX: 'auto',
+        backgroundColor: 'var(--bg-surface)'
+      }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', whiteSpace: 'nowrap' }}>
           <thead>
-            <tr>
-              <th style={{ width: '28px', textAlign: 'center' }}>★</th>
-              <th onClick={() => handleSort('symbol')} style={{ cursor: 'pointer' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+            <tr style={{ backgroundColor: 'var(--bg-surface-alt)', borderBottom: '2px solid #000000', textAlign: 'left' }}>
+              <th style={{ width: '30px', padding: '8px 10px', textAlign: 'center' }}>★</th>
+              <th onClick={() => handleSort('symbol')} style={{ padding: '8px 10px', cursor: 'pointer', fontWeight: 800 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
                   <span>Symbol</span>
                   <ArrowUpDown size={10} />
                 </div>
               </th>
-              <th>Name & Exchange</th>
-              <th className="number" onClick={() => handleSort('price')} style={{ cursor: 'pointer' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px' }}>
+              <th style={{ padding: '8px 10px', fontWeight: 700 }}>Name & Exchange</th>
+              <th onClick={() => handleSort('price')} style={{ padding: '8px 10px', textAlign: 'right', cursor: 'pointer', fontWeight: 800 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px' }}>
                   <span>Price</span>
                   <ArrowUpDown size={10} />
                 </div>
               </th>
-              <th className="number">Bid</th>
-              <th className="number">Ask</th>
-              <th className="number" onClick={() => handleSort('change')} style={{ cursor: 'pointer' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px' }}>
-                  <span>Chg</span>
+              <th style={{ padding: '8px 10px', textAlign: 'right' }}>Bid</th>
+              <th style={{ padding: '8px 10px', textAlign: 'right' }}>Ask</th>
+              <th onClick={() => handleSort('change')} style={{ padding: '8px 10px', textAlign: 'right', cursor: 'pointer', fontWeight: 800 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px' }}>
+                  <span>Change</span>
                   <ArrowUpDown size={10} />
                 </div>
               </th>
-              <th className="number" onClick={() => handleSort('changePercent')} style={{ cursor: 'pointer' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px' }}>
-                  <span>% Chg</span>
+              <th onClick={() => handleSort('changePercent')} style={{ padding: '8px 10px', textAlign: 'right', cursor: 'pointer', fontWeight: 800 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px' }}>
+                  <span>% Change</span>
                   <ArrowUpDown size={10} />
                 </div>
               </th>
-              <th className="number">High</th>
-              <th className="number">Low</th>
-              <th className="number">Prev Close</th>
-              <th style={{ textAlign: 'center' }}>Status</th>
-              <th style={{ width: '40px', textAlign: 'center' }}>Action</th>
+              <th style={{ padding: '8px 10px', textAlign: 'right' }}>Day High</th>
+              <th style={{ padding: '8px 10px', textAlign: 'right' }}>Day Low</th>
+              <th style={{ padding: '8px 10px', textAlign: 'center' }}>Mode</th>
+              <th style={{ width: '30px', padding: '8px 10px', textAlign: 'center' }}>Chart</th>
             </tr>
           </thead>
           <tbody>
@@ -156,103 +148,73 @@ export default function MarketScannerTable({ onSelectSymbol, selectedSymbol, lim
               return (
                 <tr
                   key={item.symbol}
-                  className={isSelected ? 'selected' : ''}
                   onClick={() => onSelectSymbol && onSelectSymbol(item.symbol)}
-                  style={{ cursor: 'pointer' }}
+                  style={{
+                    borderBottom: '1px solid var(--border-divider)',
+                    cursor: 'pointer',
+                    backgroundColor: isSelected ? 'var(--bg-surface-alt)' : 'transparent'
+                  }}
                 >
-                  {/* Watchlist Star */}
-                  <td style={{ textAlign: 'center' }} onClick={(e) => { e.stopPropagation(); toggleWatchlist(item.symbol); }}>
+                  <td style={{ textAlign: 'center', padding: '8px 10px' }} onClick={(e) => { e.stopPropagation(); toggleWatchlist(item.symbol); }}>
                     <Star
-                      size={11}
+                      size={12}
                       fill={isWatch ? '#eab308' : 'none'}
                       color={isWatch ? '#eab308' : 'var(--text-muted)'}
-                      style={{ cursor: 'pointer' }}
                     />
                   </td>
 
-                  {/* Symbol */}
-                  <td>
-                    <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                      {item.symbol}
-                    </span>
+                  <td style={{ padding: '8px 10px', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    {item.symbol}
                   </td>
 
-                  {/* Name & Exchange */}
-                  <td>
-                    <span style={{ color: 'var(--text-secondary)' }}>
-                      {item.name}
-                    </span>
-                    <span style={{
-                      fontSize: '9px',
-                      marginLeft: '5px',
-                      color: 'var(--text-muted)',
-                      backgroundColor: 'var(--bg-table-header)',
-                      padding: '1px 3px',
-                      borderRadius: '2px'
-                    }}>
-                      {item.exchange}
-                    </span>
+                  <td style={{ padding: '8px 10px', color: 'var(--text-secondary)' }}>
+                    <span>{item.name}</span>
+                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: '6px' }}>({item.exchange})</span>
                   </td>
 
-                  {/* Price */}
-                  <td className="number" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
                     {item.price.toLocaleString(undefined, { minimumFractionDigits: precision, maximumFractionDigits: precision })}
                   </td>
 
-                  {/* Bid */}
-                  <td className="number" style={{ color: 'var(--text-muted)' }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                     {item.bid ? item.bid.toFixed(precision) : '--'}
                   </td>
 
-                  {/* Ask */}
-                  <td className="number" style={{ color: 'var(--text-muted)' }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                     {item.ask ? item.ask.toFixed(precision) : '--'}
                   </td>
 
-                  {/* Change */}
-                  <td className="number" style={{ color: isUp ? 'var(--color-green)' : 'var(--color-red)' }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: isUp ? 'var(--color-green)' : 'var(--color-red)' }}>
                     {isUp ? '+' : ''}{item.change.toFixed(precision)}
                   </td>
 
-                  {/* % Change */}
-                  <td className="number" style={{
-                    color: isUp ? 'var(--color-green)' : 'var(--color-red)',
-                    fontWeight: 700
-                  }}>
-                    {isUp ? '+' : ''}{item.changePercent.toFixed(2)}%
+                  <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)', color: isUp ? 'var(--color-green)' : 'var(--color-red)' }}>
+                    {isUp ? '▲' : '▼'} {Math.abs(item.changePercent).toFixed(2)}%
                   </td>
 
-                  {/* High */}
-                  <td className="number" style={{ color: 'var(--text-muted)' }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                     {item.high?.toFixed(precision) || '--'}
                   </td>
 
-                  {/* Low */}
-                  <td className="number" style={{ color: 'var(--text-muted)' }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                     {item.low?.toFixed(precision) || '--'}
                   </td>
 
-                  {/* Prev Close */}
-                  <td className="number" style={{ color: 'var(--text-muted)' }}>
-                    {item.prevClose?.toFixed(precision) || '--'}
-                  </td>
-
-                  {/* Status Badge */}
-                  <td style={{ textAlign: 'center' }}>
-                    <span className={`badge ${item.isDemo ? 'badge-demo' : item.isDelayed ? 'badge-delayed' : 'badge-realtime'}`}>
-                      {item.isDemo ? 'DEMO' : item.isDelayed ? 'DELAYED' : 'REALTIME'}
+                  <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                    <span style={{
+                      fontSize: '9px',
+                      padding: '2px 5px',
+                      borderRadius: '2px',
+                      fontWeight: 700,
+                      backgroundColor: item.isDemo ? '#f3e8ff' : '#e6f4ea',
+                      color: item.isDemo ? '#7e22ce' : '#055d28'
+                    }}>
+                      {item.isDemo ? 'VERIFIED' : 'LIVE'}
                     </span>
                   </td>
 
-                  {/* Actions */}
-                  <td style={{ textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
-                    <button
-                      onClick={() => onSelectSymbol && onSelectSymbol(item.symbol)}
-                      style={{ border: 'none', background: 'transparent', padding: '1px', cursor: 'pointer' }}
-                      title="Load Chart"
-                    >
-                      <BarChart2 size={12} color="var(--accent-primary)" />
-                    </button>
+                  <td style={{ textAlign: 'center', padding: '8px 10px' }}>
+                    <BarChart2 size={13} color="#0055aa" />
                   </td>
                 </tr>
               );

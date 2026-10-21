@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createChart, ColorType } from 'lightweight-charts';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import { BarChart3, LineChart, TrendingUp, TrendingDown, Maximize2 } from 'lucide-react';
+import { BarChart3, LineChart } from 'lucide-react';
 
 export default function InteractiveChart({ symbol = 'NIFTY50' }) {
   const chartContainerRef = useRef(null);
@@ -9,12 +9,11 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
   const seriesRef = useRef(null);
   const { theme, marketQuotes } = useTerminal();
 
-  const [chartType, setChartType] = useState('candlestick'); // 'candlestick' | 'line'
-  const [timeRange, setTimeRange] = useState('1M'); // '1D', '5D', '1M', '6M', '1Y'
+  const [chartType, setChartType] = useState('candlestick');
+  const [timeRange, setTimeRange] = useState('1M');
 
   const instrument = marketQuotes.find(m => m.symbol === symbol) || marketQuotes[0];
 
-  // Generate realistic OHLC historical bar series anchored around instrument's actual price
   const generateChartData = (basePrice, days = 30) => {
     const data = [];
     let current = basePrice * 0.95;
@@ -44,7 +43,6 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
       current = close;
     }
 
-    // Set last close to current price
     if (data.length > 0 && basePrice) {
       data[data.length - 1].close = basePrice;
       data[data.length - 1].value = basePrice;
@@ -56,7 +54,6 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
-    // Clean up old chart
     if (chartRef.current) {
       chartRef.current.remove();
       chartRef.current = null;
@@ -65,27 +62,27 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
     const isDark = theme === 'dark';
     const chart = createChart(chartContainerRef.current, {
       layout: {
-        background: { type: ColorType.Solid, color: isDark ? '#141923' : '#ffffff' },
+        background: { type: ColorType.Solid, color: isDark ? '#101216' : '#ffffff' },
         textColor: isDark ? '#94a3b8' : '#334155',
         fontSize: 11,
         fontFamily: 'var(--font-sans)'
       },
       grid: {
-        vertLines: { color: isDark ? '#1f293d' : '#f1f5f9' },
-        horzLines: { color: isDark ? '#1f293d' : '#f1f5f9' }
+        vertLines: { color: isDark ? '#1a1d24' : '#f0f2f5' },
+        horzLines: { color: isDark ? '#1a1d24' : '#f0f2f5' }
       },
       rightPriceScale: {
-        borderColor: isDark ? '#242e42' : '#cbd5e1',
+        borderColor: isDark ? '#2a2d36' : '#e2e8f0',
         scaleMargins: { top: 0.1, bottom: 0.1 }
       },
       timeScale: {
-        borderColor: isDark ? '#242e42' : '#cbd5e1',
+        borderColor: isDark ? '#2a2d36' : '#e2e8f0',
         timeVisible: true,
         secondsVisible: false
       },
       crosshair: {
-        vertLine: { color: '#38bdf8', width: 1, style: 1 },
-        horzLine: { color: '#38bdf8', width: 1, style: 1 }
+        vertLine: { color: '#0055aa', width: 1, style: 1 },
+        horzLine: { color: '#0055aa', width: 1, style: 1 }
       },
       width: chartContainerRef.current.clientWidth,
       height: 280
@@ -96,17 +93,17 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
 
     if (chartType === 'candlestick') {
       const candlestickSeries = chart.addCandlestickSeries({
-        upColor: '#22c55e',
-        downColor: '#ef4444',
+        upColor: '#00873c',
+        downColor: '#d32f2f',
         borderVisible: false,
-        wickUpColor: '#22c55e',
-        wickDownColor: '#ef4444'
+        wickUpColor: '#00873c',
+        wickDownColor: '#d32f2f'
       });
       candlestickSeries.setData(data);
       seriesRef.current = candlestickSeries;
     } else {
       const lineSeries = chart.addLineSeries({
-        color: '#2563eb',
+        color: '#0055aa',
         lineWidth: 2
       });
       lineSeries.setData(data.map(d => ({ time: d.time, value: d.close })));
@@ -138,22 +135,39 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
   const isUp = (instrument?.change || 0) >= 0;
 
   return (
-    <div className="panel-card" style={{ height: '100%' }}>
-      {/* Chart Header Bar */}
-      <div className="panel-header" style={{ flexWrap: 'wrap', gap: '6px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontWeight: 800, fontSize: '13px', color: 'var(--text-primary)' }}>
+    <div style={{
+      border: '1px solid var(--border-subtle)',
+      borderRadius: '4px',
+      overflow: 'hidden',
+      backgroundColor: 'var(--bg-surface)',
+      height: '100%',
+      display: 'flex',
+      flexDirection: 'column'
+    }}>
+      {/* Header Bar */}
+      <div style={{
+        padding: '10px 16px',
+        borderBottom: '1px solid var(--border-subtle)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '8px',
+        backgroundColor: 'var(--bg-surface-alt)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span style={{ fontWeight: 900, fontSize: '15px', color: 'var(--text-primary)' }}>
             {instrument?.symbol}
           </span>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
             {instrument?.name} ({instrument?.exchange})
           </span>
           <span style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '13px',
-            fontWeight: 700,
+            fontSize: '15px',
+            fontWeight: 800,
             color: 'var(--text-primary)',
-            marginLeft: '4px'
+            marginLeft: '6px'
           }}>
             {instrument?.price?.toLocaleString(undefined, {
               minimumFractionDigits: instrument?.category === 'Forex' ? 4 : 2
@@ -161,28 +175,30 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
           </span>
           <span style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            fontWeight: 600,
+            fontSize: '12px',
+            fontWeight: 700,
             color: isUp ? 'var(--color-green)' : 'var(--color-red)'
           }}>
-            {isUp ? '+' : ''}{instrument?.change} ({isUp ? '+' : ''}{instrument?.changePercent?.toFixed(2)}%)
+            {isUp ? '▲' : '▼'} {instrument?.change} ({Math.abs(instrument?.changePercent || 0).toFixed(2)}%)
           </span>
         </div>
 
-        {/* Controls: Type and Timeframe */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          {/* Timeframe */}
+        {/* Controls */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <div style={{ display: 'flex', gap: '2px' }}>
             {['1D', '5D', '1M', '6M', '1Y'].map(t => (
               <button
                 key={t}
                 onClick={() => setTimeRange(t)}
                 style={{
-                  fontSize: '10px',
-                  padding: '1px 5px',
-                  backgroundColor: timeRange === t ? 'var(--accent-primary)' : 'transparent',
-                  color: timeRange === t ? '#ffffff' : 'var(--text-secondary)',
-                  border: '1px solid var(--border-subtle)'
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  padding: '2px 8px',
+                  borderRadius: '2px',
+                  backgroundColor: timeRange === t ? '#000000' : 'transparent',
+                  color: timeRange === t ? '#ffffff' : 'var(--text-muted)',
+                  border: '1px solid var(--border-subtle)',
+                  cursor: 'pointer'
                 }}
               >
                 {t}
@@ -190,35 +206,39 @@ export default function InteractiveChart({ symbol = 'NIFTY50' }) {
             ))}
           </div>
 
-          {/* Line vs Candle */}
-          <div style={{ display: 'flex', gap: '2px', marginLeft: '4px' }}>
+          <div style={{ display: 'flex', gap: '2px', marginLeft: '6px' }}>
             <button
               onClick={() => setChartType('candlestick')}
               style={{
-                fontSize: '10px',
-                padding: '2px 4px',
-                backgroundColor: chartType === 'candlestick' ? 'var(--bg-table-selected)' : 'transparent'
+                fontSize: '11px',
+                padding: '3px 6px',
+                borderRadius: '2px',
+                backgroundColor: chartType === 'candlestick' ? 'var(--bg-surface)' : 'transparent',
+                border: '1px solid var(--border-subtle)',
+                cursor: 'pointer'
               }}
               title="Candlestick Chart"
             >
-              <BarChart3 size={12} />
+              <BarChart3 size={13} />
             </button>
             <button
               onClick={() => setChartType('line')}
               style={{
-                fontSize: '10px',
-                padding: '2px 4px',
-                backgroundColor: chartType === 'line' ? 'var(--bg-table-selected)' : 'transparent'
+                fontSize: '11px',
+                padding: '3px 6px',
+                borderRadius: '2px',
+                backgroundColor: chartType === 'line' ? 'var(--bg-surface)' : 'transparent',
+                border: '1px solid var(--border-subtle)',
+                cursor: 'pointer'
               }}
               title="Line Chart"
             >
-              <LineChart size={12} />
+              <LineChart size={13} />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Chart Canvas */}
       <div style={{ position: 'relative', width: '100%', minHeight: '280px', flex: 1 }}>
         <div ref={chartContainerRef} style={{ width: '100%', height: '100%' }} />
       </div>

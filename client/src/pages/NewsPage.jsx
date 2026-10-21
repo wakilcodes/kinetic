@@ -1,117 +1,113 @@
 import React, { useState } from 'react';
 import NewsWireTable from '../components/NewsWireTable.jsx';
-import { Newspaper, Bookmark, Radio, ShieldCheck, Flame } from 'lucide-react';
+import BloombergSidebar from '../components/BloombergSidebar.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
+import { Newspaper, Radio, Bookmark, Sparkles } from 'lucide-react';
 
 export default function NewsPage() {
   const { bookmarks, newsFeed } = useTerminal();
-  const [activeTab, setActiveTab] = useState('wire'); // 'wire' | 'bookmarks'
+  const [activeTab, setActiveTab] = useState('wire');
 
-  const bookmarkedArticles = newsFeed.filter(n => bookmarks.includes(n.id));
+  const categories = ['Top Stories', 'Central Banks', 'Markets', 'Politics', 'Tech', 'Deals', 'Commodities'];
+  const [selectedCat, setSelectedCat] = useState('Top Stories');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {/* News Terminal Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '6px',
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '6px 10px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Newspaper size={16} style={{ color: 'var(--impact-high)' }} />
-          <div>
-            <h1 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              FINANCIAL NEWS TERMINAL & WIRE
-            </h1>
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
-              Authorized feeds &bull; RBI Communiques, Global Geopolitics, Central Banks, India Disclosures
-            </p>
-          </div>
-        </div>
-
-        {/* Tab switcher */}
-        <div style={{ display: 'flex', gap: '3px' }}>
-          <button
-            onClick={() => setActiveTab('wire')}
-            style={{
-              fontSize: '11px',
-              padding: '3px 8px',
-              backgroundColor: activeTab === 'wire' ? 'var(--accent-primary)' : 'transparent',
-              color: activeTab === 'wire' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: activeTab === 'wire' ? 700 : 400
-            }}
-          >
-            <Radio size={11} />
-            <span>Live Feed</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('bookmarks')}
-            style={{
-              fontSize: '11px',
-              padding: '3px 8px',
-              backgroundColor: activeTab === 'bookmarks' ? 'var(--accent-primary)' : 'transparent',
-              color: activeTab === 'bookmarks' ? '#ffffff' : 'var(--text-secondary)',
-              fontWeight: activeTab === 'bookmarks' ? 700 : 400
-            }}
-          >
-            <Bookmark size={11} />
-            <span>Saved Stories ({bookmarks.length})</span>
-          </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      {/* Section Title */}
+      <div>
+        <h1 className="bloomberg-section-title">Bloomberg News Wire</h1>
+        <div className="bloomberg-subnav-links">
+          {categories.map(cat => (
+            <span
+              key={cat}
+              onClick={() => setSelectedCat(cat)}
+              className={`bloomberg-subnav-link ${selectedCat === cat ? 'active' : ''}`}
+            >
+              {cat}
+            </span>
+          ))}
         </div>
       </div>
 
-      {activeTab === 'wire' ? (
-        <NewsWireTable />
-      ) : (
-        <div className="panel-card">
-          <div className="panel-header">
-            <span>SAVED STORIES & RESEARCH ARCHIVE</span>
+      {/* Main Grid */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) 340px',
+        gap: '36px',
+        alignItems: 'start'
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Wire Navigation Mode */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-divider)', paddingBottom: '12px' }}>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                onClick={() => setActiveTab('wire')}
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '5px 14px',
+                  borderRadius: '16px',
+                  backgroundColor: activeTab === 'wire' ? '#000000' : 'transparent',
+                  color: activeTab === 'wire' ? '#ffffff' : 'var(--text-muted)',
+                  border: '1px solid var(--border-subtle)',
+                  cursor: 'pointer'
+                }}
+              >
+                ● Real-Time Wire Feed
+              </button>
+
+              <button
+                onClick={() => setActiveTab('bookmarks')}
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  padding: '5px 14px',
+                  borderRadius: '16px',
+                  backgroundColor: activeTab === 'bookmarks' ? '#000000' : 'transparent',
+                  color: activeTab === 'bookmarks' ? '#ffffff' : 'var(--text-muted)',
+                  border: '1px solid var(--border-subtle)',
+                  cursor: 'pointer'
+                }}
+              >
+                Saved Articles ({bookmarks.length})
+              </button>
+            </div>
+
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+              Source: Bloomberg Wire & Authorized Communiques
+            </div>
           </div>
-          <div className="panel-content">
-            {bookmarkedArticles.length === 0 ? (
-              <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
-                No stories saved yet. Click the bookmark icon next to any headline on the wire to save it here.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {bookmarkedArticles.map(item => (
-                  <div
-                    key={item.id}
-                    style={{
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: '2px',
-                      padding: '8px',
-                      backgroundColor: 'var(--bg-surface)'
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-                        {item.publisher} &bull; {item.category}
-                      </span>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                        {new Date(item.publishedAt).toLocaleDateString()}
-                      </span>
+
+          {activeTab === 'wire' ? (
+            <NewsWireTable />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {bookmarks.length === 0 ? (
+                <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  No saved articles yet. Click the bookmark icon on any headline to save stories to your reading list.
+                </div>
+              ) : (
+                newsFeed.filter(n => bookmarks.includes(n.id)).map(art => (
+                  <div key={art.id} style={{ borderBottom: '1px solid var(--border-divider)', paddingBottom: '14px' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--color-byline)', fontWeight: 700, marginBottom: '2px' }}>
+                      {art.publisher}
                     </div>
-                    <h3 style={{ fontSize: '13px', fontWeight: 700, margin: '4px 0', color: 'var(--text-primary)' }}>
-                      {item.title}
+                    <h3 className="bloomberg-headline-card" style={{ fontSize: '16px', marginBottom: '6px' }}>
+                      {art.title}
                     </h3>
-                    <p style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                      {item.summary}
+                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                      {art.summary}
                     </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                ))
+              )}
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Right Rail */}
+        <BloombergSidebar />
+      </div>
     </div>
   );
 }

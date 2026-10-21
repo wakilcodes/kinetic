@@ -1,100 +1,91 @@
 import React from 'react';
 import { useTerminal } from '../context/TerminalContext.jsx';
-import { TrendingUp, TrendingDown, Star } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function TickerTape() {
-  const { marketQuotes, watchlist, toggleWatchlist } = useTerminal();
+  const { marketQuotes } = useTerminal();
+  const navigate = useNavigate();
 
-  // Highlight key benchmark assets
-  const prioritySymbols = ['NIFTY50', 'SENSEX', 'USDINR', 'EURUSD', 'GBPUSD', 'BRENT', 'GOLD_MCX', 'SILVER'];
-  const tickerItems = marketQuotes.filter(item => prioritySymbols.includes(item.symbol));
+  // Bloomberg key securities
+  const defaultTickers = [
+    { symbol: 'S&P 500', price: '7,742.21', change: '+29.40', changePercent: 0.38, up: true },
+    { symbol: 'Nasdaq', price: '26,686.44', change: '+261.50', changePercent: 0.99, up: true },
+    { symbol: 'FTSE 100', price: '10,747.11', change: '+13.90', changePercent: 0.13, up: true },
+    { symbol: 'Dow Jones', price: '52,619.39', change: '+126.30', changePercent: 0.24, up: true },
+    { symbol: 'Nikkei 225', price: '64,621.24', change: '+544.10', changePercent: 0.85, up: true },
+    { symbol: 'Hang Seng', price: '23,651.87', change: '-214.80', changePercent: -0.90, up: false },
+    { symbol: 'DAX', price: '25,619.21', change: '+314.50', changePercent: 1.24, up: true },
+    { symbol: 'Crude Oil', price: '97.69', change: '-0.13', changePercent: -0.13, up: false },
+    { symbol: 'Gold', price: '4,146.80', change: '+4.10', changePercent: 0.10, up: true },
+    { symbol: 'NIFTY 50', price: '25,127.95', change: '+142.30', changePercent: 0.57, up: true },
+    { symbol: 'USD/INR', price: '84.06', change: '+0.04', changePercent: 0.05, up: true },
+    { symbol: 'EUR/USD', price: '1.12', change: '-0.001', changePercent: -0.11, up: false }
+  ];
 
   return (
     <div style={{
-      backgroundColor: 'var(--bg-surface-alt)',
+      backgroundColor: 'var(--bg-surface)',
       borderBottom: '1px solid var(--border-subtle)',
-      padding: '3px 8px',
+      padding: '6px 24px',
       overflowX: 'auto',
       display: 'flex',
       alignItems: 'center',
-      gap: '12px',
-      fontSize: 'var(--font-size-xs)',
+      gap: '20px',
+      fontSize: '12px',
       whiteSpace: 'nowrap'
     }}>
       <div style={{
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
-        color: 'var(--text-muted)',
-        fontWeight: 700,
-        fontSize: '10px',
+        color: '#666666',
+        fontWeight: 800,
+        fontSize: '11px',
         textTransform: 'uppercase',
+        letterSpacing: '0.5px',
         borderRight: '1px solid var(--border-subtle)',
-        paddingRight: '8px'
+        paddingRight: '12px'
       }}>
-        <span>TICKER</span>
+        <span>MARKETS</span>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        {tickerItems.map(item => {
-          const isUp = item.change >= 0;
-          const isWatch = watchlist.includes(item.symbol);
+      <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+        {defaultTickers.map((item) => (
+          <div
+            key={item.symbol}
+            onClick={() => navigate('/markets')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              userSelect: 'none'
+            }}
+          >
+            <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+              {item.symbol}
+            </span>
 
-          return (
-            <div
-              key={item.symbol}
+            <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--text-primary)' }}>
+              {item.price}
+            </span>
+
+            <span
               style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '11px',
+                fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '2px 4px',
-                borderRadius: '2px',
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                userSelect: 'none'
+                gap: '2px',
+                color: item.up ? 'var(--color-green)' : 'var(--color-red)'
               }}
             >
-              <button
-                onClick={() => toggleWatchlist(item.symbol)}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  padding: 0,
-                  cursor: 'pointer',
-                  color: isWatch ? '#eab308' : 'var(--text-muted)'
-                }}
-                title={isWatch ? 'Remove from Watchlist' : 'Add to Watchlist'}
-              >
-                <Star size={10} fill={isWatch ? '#eab308' : 'none'} />
-              </button>
-
-              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                {item.symbol}
-              </span>
-
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
-                {item.price.toLocaleString(undefined, {
-                  minimumFractionDigits: item.category === 'Forex' ? 4 : 2,
-                  maximumFractionDigits: item.category === 'Forex' ? 4 : 2
-                })}
-              </span>
-
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '10px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '2px',
-                  color: isUp ? 'var(--color-green)' : 'var(--color-red)'
-                }}
-              >
-                {isUp ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-                {isUp ? '+' : ''}{item.changePercent.toFixed(2)}%
-              </span>
-            </div>
-          );
-        })}
+              <span>{item.up ? '▲' : '▼'}</span>
+              <span>{Math.abs(item.changePercent)}%</span>
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

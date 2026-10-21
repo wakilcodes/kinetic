@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Building2, Search, ArrowUpRight, ArrowDownRight, FileText, CheckCircle2 } from 'lucide-react';
+import BloombergSidebar from '../components/BloombergSidebar.jsx';
+import { Building2, Search, FileText } from 'lucide-react';
 
 const COMPANIES_DATA = [
   {
@@ -74,7 +75,7 @@ export default function CompaniesPage() {
   const [search, setSearch] = useState('');
   const [selectedSector, setSelectedSector] = useState('ALL');
 
-  const sectors = ['ALL', 'Energy & Retail', 'Automotive', 'Banking & Financials', 'Information Technology'];
+  const sectors = ['ALL', 'Banking & Financials', 'Automotive', 'Energy & Retail', 'Information Technology'];
 
   const filtered = COMPANIES_DATA.filter(c => {
     if (selectedSector !== 'ALL' && !c.sector.includes(selectedSector.replace('Energy & Retail', 'Energy'))) {
@@ -88,118 +89,107 @@ export default function CompaniesPage() {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {/* Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '6px',
-        backgroundColor: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-sm)',
-        padding: '6px 10px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Building2 size={16} style={{ color: 'var(--accent-primary)' }} />
-          <div>
-            <h1 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              CORPORATE EARNINGS & REGULATORY DISCLOSURES
-            </h1>
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
-              NSE/BSE Filings, Quarterly Fundamentals, EBITDA Margins & Balance Sheet Updates
-            </p>
-          </div>
-        </div>
-
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <Search size={11} style={{ position: 'absolute', left: '6px', color: 'var(--text-muted)' }} />
-          <input
-            type="text"
-            placeholder="Search enterprise..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ paddingLeft: '20px', width: '160px', fontSize: '11px' }}
-          />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+      <div>
+        <h1 className="bloomberg-section-title">Industries & Companies</h1>
+        <div className="bloomberg-subnav-links">
+          {sectors.map(s => (
+            <span
+              key={s}
+              onClick={() => setSelectedSector(s)}
+              className={`bloomberg-subnav-link ${selectedSector === s ? 'active' : ''}`}
+            >
+              {s}
+            </span>
+          ))}
         </div>
       </div>
 
-      {/* Companies Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-        gap: '8px'
+        gridTemplateColumns: 'minmax(0, 1fr) 340px',
+        gap: '36px',
+        alignItems: 'start'
       }}>
-        {filtered.map(comp => (
-          <div key={comp.symbol} className="panel-card">
-            <div className="panel-header" style={{ justifyContent: 'space-between' }}>
-              <div>
-                <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>{comp.symbol}</span>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '6px' }}>{comp.name}</span>
-              </div>
-              <span style={{
-                fontSize: '10px',
-                padding: '1px 4px',
-                backgroundColor: 'var(--bg-table-header)',
-                color: 'var(--text-secondary)',
-                borderRadius: '2px'
-              }}>
-                {comp.sector.split('/')[0].trim()}
-              </span>
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>
+              Corporate Earnings & Exchange Disclosures
+            </span>
 
-            <div className="panel-content" style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px' }}>
-              {/* Key Fundamentals Metrics */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: '4px',
-                backgroundColor: 'var(--bg-surface-alt)',
-                border: '1px solid var(--border-subtle)',
-                padding: '4px 6px',
-                borderRadius: '2px'
-              }}>
-                <div>
-                  <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>M-CAP</div>
-                  <div style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{comp.mcap}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>P/E RATIO</div>
-                  <div style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{comp.pe}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>REV GROWTH</div>
-                  <div style={{ fontWeight: 700, color: 'var(--color-green)', fontFamily: 'var(--font-mono)' }}>{comp.revenueGrowth}</div>
-                </div>
-              </div>
-
-              {/* Quarterly Results */}
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '2px' }}>
-                  LATEST QUARTERLY OPERATING PERFORMANCE
-                </div>
-                <p style={{ color: 'var(--text-secondary)', lineHeight: 1.35, margin: 0 }}>
-                  {comp.qResults}
-                </p>
-              </div>
-
-              {/* Last Filing */}
-              <div style={{
-                borderTop: '1px solid var(--border-divider)',
-                paddingTop: '4px',
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: '4px'
-              }}>
-                <FileText size={11} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
-                <span style={{ color: 'var(--text-primary)', fontSize: '10px' }}>
-                  <strong>Filing ({comp.filingDate}):</strong> {comp.lastFiling}
-                </span>
-              </div>
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <Search size={12} style={{ position: 'absolute', left: '8px', color: 'var(--text-muted)' }} />
+              <input
+                type="text"
+                placeholder="Search enterprise or ticker..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                style={{ paddingLeft: '26px', width: '200px', fontSize: '12px' }}
+              />
             </div>
           </div>
-        ))}
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            {filtered.map(comp => (
+              <div
+                key={comp.symbol}
+                style={{
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '4px',
+                  padding: '16px',
+                  backgroundColor: 'var(--bg-surface)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <h3 style={{ fontSize: '16px', fontWeight: 900, color: 'var(--text-primary)' }}>{comp.symbol}</h3>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{comp.name}</div>
+                  </div>
+                  <span style={{ fontSize: '10px', padding: '2px 6px', backgroundColor: 'var(--bg-surface-alt)', borderRadius: '2px', fontWeight: 700 }}>
+                    {comp.sector.split('/')[0].trim()}
+                  </span>
+                </div>
+
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: '6px',
+                  backgroundColor: 'var(--bg-surface-alt)',
+                  padding: '6px 8px',
+                  borderRadius: '2px',
+                  fontSize: '11px'
+                }}>
+                  <div>
+                    <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>M-CAP</div>
+                    <div style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{comp.mcap}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>P/E</div>
+                    <div style={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{comp.pe}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>REV</div>
+                    <div style={{ fontWeight: 700, color: 'var(--color-green)', fontFamily: 'var(--font-mono)' }}>{comp.revenueGrowth}</div>
+                  </div>
+                </div>
+
+                <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.35, margin: 0 }}>
+                  {comp.qResults}
+                </p>
+
+                <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '6px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <FileText size={12} color="#0055aa" />
+                  <span><strong>Filing:</strong> {comp.lastFiling}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <BloombergSidebar />
       </div>
     </div>
   );
