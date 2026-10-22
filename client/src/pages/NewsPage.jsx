@@ -15,13 +15,13 @@ export default function NewsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Section Title */}
       <div>
-        <h1 className="bloomberg-section-title">Financial News Wire</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">Financial News Wire</h1>
+        <div className="terminal-subnav-links">
           {categories.map(cat => (
             <span
               key={cat}
               onClick={() => setSelectedCat(cat)}
-              className={`bloomberg-subnav-link ${selectedCat === cat ? 'active' : ''}`}
+              className={`terminal-subnav-link ${selectedCat === cat ? 'active' : ''}`}
             >
               {cat}
             </span>
@@ -92,7 +92,7 @@ export default function NewsPage() {
                     <div style={{ fontSize: '11px', color: 'var(--color-byline)', fontWeight: 700, marginBottom: '2px' }}>
                       {art.publisher}
                     </div>
-                    <h3 className="bloomberg-headline-card" style={{ fontSize: '16px', marginBottom: '6px' }}>
+                    <h3 className="terminal-headline-card" style={{ fontSize: '16px', marginBottom: '6px' }}>
                       {art.title}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>

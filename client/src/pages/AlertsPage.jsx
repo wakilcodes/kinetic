@@ -32,7 +32,7 @@ export default function AlertsPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Terminal Alerts</h1>
+        <h1 className="terminal-section-title">Terminal Alerts</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Real-time price threshold triggers, news keyword monitors, and release countdowns
         </div>

@@ -40,13 +40,13 @@ export default function IndiaEconomyPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">India Economy</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">India Economy</h1>
+        <div className="terminal-subnav-links">
           {subLinks.map(s => (
             <span
               key={s}
               onClick={() => setActiveSub(s)}
-              className={`bloomberg-subnav-link ${activeSub === s ? 'active' : ''}`}
+              className={`terminal-subnav-link ${activeSub === s ? 'active' : ''}`}
             >
               {s}
             </span>

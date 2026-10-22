@@ -13,13 +13,13 @@ export default function CalendarPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Economic Calendar</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">Economic Calendar</h1>
+        <div className="terminal-subnav-links">
           {regions.map(r => (
             <span
               key={r}
               onClick={() => setActiveRegion(r)}
-              className={`bloomberg-subnav-link ${activeRegion === r ? 'active' : ''}`}
+              className={`terminal-subnav-link ${activeRegion === r ? 'active' : ''}`}
             >
               {r}
             </span>

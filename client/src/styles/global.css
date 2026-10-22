@@ -24,8 +24,8 @@ html, body {
   flex-direction: column;
 }
 
-/* Bloomberg Section Big Header (e.g., Politics, Finance, Markets) */
-.bloomberg-section-title {
+/* Section Big Header (e.g., Politics, Finance, Markets) */
+.terminal-section-title {
   font-family: var(--font-display);
   font-size: clamp(32px, 4vw, 44px);
   font-weight: 900;
@@ -35,8 +35,8 @@ html, body {
   margin-bottom: 8px;
 }
 
-/* Bloomberg Signature Headlines */
-.bloomberg-headline-hero {
+/* Institutional Headlines */
+.terminal-headline-hero {
   font-family: var(--font-display);
   font-size: clamp(22px, 2.5vw, 32px);
   font-weight: 900;
@@ -47,11 +47,11 @@ html, body {
   cursor: pointer;
   transition: opacity 0.15s;
 }
-.bloomberg-headline-hero:hover {
+.terminal-headline-hero:hover {
   opacity: 0.75;
 }
 
-.bloomberg-headline-card {
+.terminal-headline-card {
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 800;
@@ -62,11 +62,11 @@ html, body {
   cursor: pointer;
   transition: opacity 0.15s;
 }
-.bloomberg-headline-card:hover {
+.terminal-headline-card:hover {
   opacity: 0.75;
 }
 
-.bloomberg-headline-sm {
+.terminal-headline-sm {
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 700;
@@ -75,18 +75,18 @@ html, body {
   text-decoration: none;
   cursor: pointer;
 }
-.bloomberg-headline-sm:hover {
+.terminal-headline-sm:hover {
   opacity: 0.75;
 }
 
 /* Byline & Photo Credit */
-.bloomberg-byline {
+.terminal-byline {
   color: var(--color-byline);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
 }
-.bloomberg-photo-credit {
+.terminal-photo-credit {
   font-size: 10px;
   color: var(--text-caption);
   text-align: right;
@@ -95,7 +95,7 @@ html, body {
 }
 
 /* Sub-nav Category Pills */
-.bloomberg-subnav-links {
+.terminal-subnav-links {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -105,7 +105,7 @@ html, body {
   border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 16px;
 }
-.bloomberg-subnav-link {
+.terminal-subnav-link {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -113,7 +113,7 @@ html, body {
   cursor: pointer;
   transition: color 0.15s;
 }
-.bloomberg-subnav-link:hover, .bloomberg-subnav-link.active {
+.terminal-subnav-link:hover, .terminal-subnav-link.active {
   color: var(--text-primary);
   text-decoration: underline;
   text-underline-offset: 4px;

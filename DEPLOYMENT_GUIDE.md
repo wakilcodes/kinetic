@@ -1,6 +1,6 @@
-# 🚀 Deployment Guide: Deploying KineTic (Bloomberg Edition)
+# 🚀 Deployment Guide: Deploying KineTic (Global Intelligence Terminal)
 
-This guide walks you through deploying your Bloomberg financial terminal to the web for free, so anyone with an internet connection can access it.
+This guide walks you through deploying your KineTic financial terminal to the web for free, so anyone with an internet connection can access it.
 
 ---
 
@@ -23,7 +23,7 @@ Because the Express server in `server/src/index.js` automatically builds and ser
 1. **Push your latest changes to GitHub**:
    ```bash
    git add .
-   git commit -m "feat: Bloomberg UI redesign and deployment config"
+   git commit -m "feat: KineTic terminal deployment config"
    git push origin main
    ```
 
@@ -34,7 +34,7 @@ Because the Express server in `server/src/index.js` automatically builds and ser
    - Click **New +** > **Web Service**.
    - Select your GitHub repository: `Project-Kinetic-the-Global-insight-terminal` (or `kinetic`).
    - Configure the following settings:
-     - **Name**: `kinetic-bloomberg-terminal`
+     - **Name**: `kinetic-terminal`
      - **Region**: Closest to you (e.g., Singapore, Frankfurt, or Oregon)
      - **Runtime**: `Node`
      - **Build Command**:
@@ -57,7 +57,7 @@ Because the Express server in `server/src/index.js` automatically builds and ser
 5. **Click "Deploy Web Service"**:
    - In 2–3 minutes, Render will build the Vite client and start the server.
    - You will get a live public URL like:
-     **`https://kinetic-bloomberg-terminal.onrender.com`**
+     **`https://kinetic-terminal.onrender.com`**
 
 ---
 
@@ -81,7 +81,7 @@ If you prefer Vercel for the frontend:
 ## 🛠️ Verification Checklist After Deployment
 
 - [ ] Open your live URL.
-- [ ] Confirm the **Bloomberg** black header, Live TV badge, and ticker ribbon are visible.
+- [ ] Confirm the black navigation header, Live TV badge, and live market indices ticker ribbon are visible.
 - [ ] Click **Markets ▾** to test the interactive mega-menu and top securities cards.
 - [ ] Navigate to **Finance**, **Politics**, and **Economic Calendar** to verify real-time feeds.
-- [ ] Check the right sidebar: Test newsletter sign-up, Bloomberg TV video carousel, and Money Stuff podcast audio scrubber.
+- [ ] Check the right sidebar: Test newsletter sign-up, Intelligence video carousel, and podcast audio scrubber.

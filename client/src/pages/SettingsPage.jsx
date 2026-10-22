@@ -25,7 +25,7 @@ export default function SettingsPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Terminal Settings</h1>
+        <h1 className="terminal-section-title">Terminal Settings</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Terminal edition preferences, timezone localization, and live data provider connections
         </div>

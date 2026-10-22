@@ -25,13 +25,13 @@ export default function GeopoliticsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* 1. Section Header */}
       <div>
-        <h1 className="bloomberg-section-title">Politics</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">Politics</h1>
+        <div className="terminal-subnav-links">
           {politicsSubLinks.map(link => (
             <span
               key={link}
               onClick={() => setActiveRegion(link)}
-              className={`bloomberg-subnav-link ${activeRegion === link ? 'active' : ''}`}
+              className={`terminal-subnav-link ${activeRegion === link ? 'active' : ''}`}
             >
               {link}
             </span>
@@ -63,8 +63,8 @@ export default function GeopoliticsPage() {
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
-              <div className="bloomberg-photo-credit">Michael Nagle/Financial Press</div>
-              <h2 className="bloomberg-headline-hero">
+              <div className="terminal-photo-credit">Michael Nagle/Financial Press</div>
+              <h2 className="terminal-headline-hero">
                 United CEO Scott Kirby Says US National Wealth Tax Seems Fair
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
@@ -81,19 +81,19 @@ export default function GeopoliticsPage() {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
-                <h4 className="bloomberg-headline-card">
+                <h4 className="terminal-headline-card">
                   US to Tap Heating Oil Reserve as Prices Soar Before Election
                 </h4>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px' }}>
-                <h4 className="bloomberg-headline-card" style={{ fontSize: '15px' }}>
+                <h4 className="terminal-headline-card" style={{ fontSize: '15px' }}>
                   NYC Politician Lander Detained by Israel During Olive Harvest
                 </h4>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px' }}>
-                <h4 className="bloomberg-headline-card" style={{ fontSize: '15px' }}>
+                <h4 className="terminal-headline-card" style={{ fontSize: '15px' }}>
                   Why French Protests Are So Hard to Contain
                 </h4>
               </div>

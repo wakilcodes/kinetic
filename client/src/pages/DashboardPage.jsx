@@ -88,13 +88,13 @@ export default function DashboardPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       {/* 1. Header Category Section Title (Screenshot 3) */}
       <div>
-        <h1 className="bloomberg-section-title">Finance</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">Finance</h1>
+        <div className="terminal-subnav-links">
           {subLinks.map(link => (
             <span
               key={link}
               onClick={() => setActiveSubTab(link)}
-              className={`bloomberg-subnav-link ${activeSubTab === link ? 'active' : ''}`}
+              className={`terminal-subnav-link ${activeSubTab === link ? 'active' : ''}`}
             >
               {link}
             </span>
@@ -134,8 +134,8 @@ export default function DashboardPage() {
                     onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1.0)'}
                   />
                 </div>
-                <div className="bloomberg-photo-credit">{card.credit}</div>
-                <h3 className="bloomberg-headline-card">
+                <div className="terminal-photo-credit">{card.credit}</div>
+                <h3 className="terminal-headline-card">
                   {card.title}
                 </h3>
               </div>
@@ -162,8 +162,8 @@ export default function DashboardPage() {
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
-              <div className="bloomberg-photo-credit">{heroStory.credit}</div>
-              <h2 className="bloomberg-headline-hero">
+              <div className="terminal-photo-credit">{heroStory.credit}</div>
+              <h2 className="terminal-headline-hero">
                 {heroStory.title}
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
@@ -181,19 +181,19 @@ export default function DashboardPage() {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
-                <h4 className="bloomberg-headline-card">
+                <h4 className="terminal-headline-card">
                   US to Tap Heating Oil Reserve as Prices Soar Before Election
                 </h4>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px', cursor: 'pointer' }} onClick={() => navigate('/news')}>
-                <h4 className="bloomberg-headline-card" style={{ fontSize: '15px' }}>
+                <h4 className="terminal-headline-card" style={{ fontSize: '15px' }}>
                   NYC Politician Lander Detained by Israel During Olive Harvest
                 </h4>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px', cursor: 'pointer' }} onClick={() => navigate('/news')}>
-                <h4 className="bloomberg-headline-card" style={{ fontSize: '15px' }}>
+                <h4 className="terminal-headline-card" style={{ fontSize: '15px' }}>
                   Why French Protests Are So Hard to Contain
                 </h4>
               </div>
@@ -225,7 +225,7 @@ export default function DashboardPage() {
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   </div>
-                  <h4 className="bloomberg-headline-card" style={{ fontSize: '14px' }}>
+                  <h4 className="terminal-headline-card" style={{ fontSize: '14px' }}>
                     {story.title}
                   </h4>
                 </div>
@@ -248,10 +248,10 @@ export default function DashboardPage() {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
-                <h3 className="bloomberg-headline-card">
+                <h3 className="terminal-headline-card">
                   Fossil Fuels Are Winning the Battle for Easy Money
                 </h3>
-                <div className="bloomberg-byline" style={{ marginTop: '4px' }}>
+                <div className="terminal-byline" style={{ marginTop: '4px' }}>
                   By David Fickling, Columnist
                 </div>
               </div>
@@ -275,7 +275,7 @@ export default function DashboardPage() {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
-                <h3 className="bloomberg-headline-card">
+                <h3 className="terminal-headline-card">
                   Canada's Hockey-Playing Garbage Billionaire Lures Suitors for His Empire
                 </h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.35 }}>

@@ -91,13 +91,13 @@ export default function CompaniesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Industries & Companies</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">Industries & Companies</h1>
+        <div className="terminal-subnav-links">
           {sectors.map(s => (
             <span
               key={s}
               onClick={() => setSelectedSector(s)}
-              className={`bloomberg-subnav-link ${selectedSector === s ? 'active' : ''}`}
+              className={`terminal-subnav-link ${selectedSector === s ? 'active' : ''}`}
             >
               {s}
             </span>

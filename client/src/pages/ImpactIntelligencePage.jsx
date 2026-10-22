@@ -40,7 +40,7 @@ export default function ImpactIntelligencePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Macro Intelligence AI</h1>
+        <h1 className="terminal-section-title">Macro Intelligence AI</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Real-time macroeconomic impact quantification & 11-point structured scenario engine
         </div>

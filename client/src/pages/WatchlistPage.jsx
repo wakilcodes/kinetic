@@ -14,7 +14,7 @@ export default function WatchlistPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       <div>
-        <h1 className="bloomberg-section-title">Institutional Watchlist</h1>
+        <h1 className="terminal-section-title">Institutional Watchlist</h1>
         <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
           Track real-time portfolio performance, price targets, and currency valuation
         </div>

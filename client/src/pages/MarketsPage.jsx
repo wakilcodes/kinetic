@@ -15,13 +15,13 @@ export default function MarketsPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Title */}
       <div>
-        <h1 className="bloomberg-section-title">Markets</h1>
-        <div className="bloomberg-subnav-links">
+        <h1 className="terminal-section-title">Markets</h1>
+        <div className="terminal-subnav-links">
           {subLinks.map(link => (
             <span
               key={link}
               onClick={() => setActiveSub(link)}
-              className={`bloomberg-subnav-link ${activeSub === link ? 'active' : ''}`}
+              className={`terminal-subnav-link ${activeSub === link ? 'active' : ''}`}
             >
               {link}
             </span>
