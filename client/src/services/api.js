@@ -154,3 +154,82 @@ export async function checkServerHealth() {
     return { ok: false, error: err.message };
   }
 }
+
+// ============================================================================
+// Authentication & User Session API Helpers
+// ============================================================================
+
+export async function authFetchConfig() {
+  const res = await fetch(`${API_BASE}/auth/config`);
+  if (!res.ok) throw new Error('Failed to load auth config');
+  return res.json();
+}
+
+export async function authRegister({ name, email, password }) {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ name, email, password })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'Registration failed');
+  return data;
+}
+
+export async function authLogin({ email, password }) {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'Sign in failed');
+  return data;
+}
+
+export async function authGoogle(payload) {
+  const res = await fetch(`${API_BASE}/auth/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'Google Sign-In failed');
+  return data;
+}
+
+export async function authLogout() {
+  const res = await fetch(`${API_BASE}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include'
+  });
+  return res.json();
+}
+
+export async function authFetchMe(token) {
+  const headers = { Accept: 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${API_BASE}/auth/me`, {
+    headers,
+    credentials: 'include'
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.user || null;
+}
+
+export async function authSavePreferences(token, preferences) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${API_BASE}/auth/preferences`, {
+    method: 'PUT',
+    headers,
+    credentials: 'include',
+    body: JSON.stringify(preferences)
+  });
+  if (!res.ok) return null;
+  return res.json();
+}

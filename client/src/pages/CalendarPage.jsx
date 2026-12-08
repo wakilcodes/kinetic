@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import EconomicCalendarTable from '../components/EconomicCalendarTable.jsx';
 import IntelligenceSidebar from '../components/IntelligenceSidebar.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
+import { formatInTimezone } from '../utils/dateUtils.js';
 import { Info } from 'lucide-react';
 
 export default function CalendarPage() {
-  const { timeZone, calendarEvents } = useTerminal();
+  const { timeZone, calendarEvents, calendarLastSynced } = useTerminal();
   const [activeRegion, setActiveRegion] = useState('All');
 
   const regions = ['All', 'India', 'United States', 'Eurozone', 'United Kingdom', 'China', 'Japan'];
@@ -43,11 +44,13 @@ export default function CalendarPage() {
             borderBottom: '1px solid var(--border-divider)',
             paddingBottom: '8px'
           }}>
-            <span>Timezone: <strong style={{ color: 'var(--text-primary)' }}>{timeZone}</strong> &bull; Total Scheduled: {calendarEvents.length}</span>
-            <span>Official Consensus Variance Tracking</span>
+            <span>
+              Timezone: <strong style={{ color: 'var(--text-primary)' }}>{timeZone}</strong> &bull; Total Scheduled: {calendarEvents.length} &bull; Auto-synced: {formatInTimezone(calendarLastSynced, timeZone, 'short-time')}
+            </span>
+            <span style={{ color: '#00873c', fontWeight: 700 }}>● Real-Time Auto-Updating Feed</span>
           </div>
 
-          <EconomicCalendarTable hideFilters={false} />
+          <EconomicCalendarTable hideFilters={false} regionFilter={activeRegion} />
 
           <div style={{
             backgroundColor: 'var(--bg-sidebar-box)',

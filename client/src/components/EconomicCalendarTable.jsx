@@ -6,23 +6,45 @@ import {
   ChevronDown,
   ChevronRight,
   Search,
-  Sparkles
+  Sparkles,
+  RefreshCw
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-export default function EconomicCalendarTable({ limit, hideFilters = false }) {
-  const { calendarEvents, timeZone, alerts, addAlert, removeAlert } = useTerminal();
+const CATEGORY_OPTIONS = [
+  'All',
+  'Central Bank',
+  'Inflation',
+  'GDP & Growth',
+  'Employment',
+  'Gov Policy & Regulation',
+  'Corporate Earnings',
+  'Geopolitics'
+];
+
+function formatDateInZone(dateObj, timeZone) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone }).format(dateObj);
+  } catch {
+    return dateObj.toISOString().slice(0, 10);
+  }
+}
+
+export default function EconomicCalendarTable({ limit, hideFilters = false, regionFilter = 'All' }) {
+  const { calendarEvents, calendarLastSynced, refreshCalendar, timeZone, alerts, addAlert, removeAlert } = useTerminal();
   const navigate = useNavigate();
 
-  const [dateFilter, setDateFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('upcoming');
   const [selectedCurrencies, setSelectedCurrencies] = useState(['ALL']);
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedImpacts, setSelectedImpacts] = useState(['high', 'medium', 'low']);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedRows, setExpandedRows] = useState({});
-  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(Date.now()), 1000);
+    const timer = setInterval(() => setTick(t => t + 1), 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -55,23 +77,50 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
     }
   };
 
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    await refreshCalendar(true);
+    setTimeout(() => setIsRefreshing(false), 500);
+  };
+
+  // Compute dynamic date strings in the user's selected timezone
+  const now = new Date();
+  const todayStr = formatDateInZone(now, timeZone);
+  const tomorrowStr = formatDateInZone(new Date(now.getTime() + 86400 * 1000), timeZone);
+  const weekEndStr = formatDateInZone(new Date(now.getTime() + 7 * 86400 * 1000), timeZone);
+
   let filtered = calendarEvents.filter(event => {
+    if (regionFilter && regionFilter !== 'All') {
+      const rf = regionFilter.toLowerCase();
+      if (!event.countryName?.toLowerCase().includes(rf) && !event.country?.toLowerCase().includes(rf)) {
+        return false;
+      }
+    }
     if (!selectedCurrencies.includes('ALL') && !selectedCurrencies.includes(event.currency)) {
       return false;
     }
     if (!selectedImpacts.includes(event.impact)) {
       return false;
     }
+    if (selectedCategory !== 'All' && !event.category?.toLowerCase().includes(selectedCategory.toLowerCase())) {
+      return false;
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      const matchTitle = event.title.toLowerCase().includes(q);
-      const matchCountry = event.countryName.toLowerCase().includes(q);
-      const matchCur = event.currency.toLowerCase().includes(q);
-      if (!matchTitle && !matchCountry && !matchCur) return false;
+      const matchTitle = event.title?.toLowerCase().includes(q);
+      const matchCountry = event.countryName?.toLowerCase().includes(q);
+      const matchCur = event.currency?.toLowerCase().includes(q);
+      const matchCat = event.category?.toLowerCase().includes(q);
+      if (!matchTitle && !matchCountry && !matchCur && !matchCat) return false;
     }
-    const todayStr = '2026-10-14';
-    if (dateFilter === 'today' && event.date !== todayStr) return false;
-    if (dateFilter === 'tomorrow' && event.date !== '2026-10-15') return false;
+
+    const eventDateLocal = event.time ? formatDateInZone(new Date(event.time), timeZone) : event.date;
+    const eventMs = event.time ? new Date(event.time).getTime() : 0;
+
+    if (dateFilter === 'upcoming' && eventMs < Date.now() - 30 * 60 * 1000) return false;
+    if (dateFilter === 'today' && eventDateLocal !== todayStr) return false;
+    if (dateFilter === 'tomorrow' && eventDateLocal !== tomorrowStr) return false;
+    if (dateFilter === 'this-week' && (eventDateLocal < todayStr || eventDateLocal > weekEndStr)) return false;
 
     return true;
   });
@@ -81,7 +130,7 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
   }
 
   const groupedByDate = filtered.reduce((acc, event) => {
-    const dateKey = event.date;
+    const dateKey = event.time ? formatDateInZone(new Date(event.time), timeZone) : event.date;
     if (!acc[dateKey]) acc[dateKey] = [];
     acc[dateKey].push(event);
     return acc;
@@ -107,71 +156,144 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
       {!hideFilters && (
         <div style={{
           display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
+          flexDirection: 'column',
           gap: '8px',
           borderBottom: '1px solid var(--border-divider)',
           paddingBottom: '10px',
           fontSize: '12px'
         }}>
-          {/* Date Selector */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            {['today', 'tomorrow', 'this-week', 'all'].map(d => (
-              <button
-                key={d}
-                onClick={() => setDateFilter(d)}
-                style={{
-                  fontSize: '11px',
-                  padding: '3px 10px',
-                  borderRadius: '12px',
-                  backgroundColor: dateFilter === d ? '#000000' : 'transparent',
-                  color: dateFilter === d ? '#ffffff' : 'var(--text-muted)',
-                  border: '1px solid var(--border-subtle)',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
-              >
-                {d === 'today' ? 'Today' : d === 'tomorrow' ? 'Tomorrow' : d === 'this-week' ? 'This Week' : 'All Dates'}
-              </button>
-            ))}
-          </div>
-
-          {/* Currencies */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-            {['ALL', 'INR', 'USD', 'EUR', 'GBP', 'CNY'].map(cur => {
-              const active = selectedCurrencies.includes(cur);
-              return (
+          {/* Row 1: Date Window + Auto Refresh + Search */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+              {[
+                { id: 'upcoming', label: 'Upcoming Live' },
+                { id: 'today', label: 'Today' },
+                { id: 'tomorrow', label: 'Tomorrow' },
+                { id: 'this-week', label: 'Next 7 Days' },
+                { id: 'all', label: 'All Releases' }
+              ].map(d => (
                 <button
-                  key={cur}
-                  onClick={() => toggleCurrency(cur)}
+                  key={d.id}
+                  onClick={() => setDateFilter(d.id)}
                   style={{
                     fontSize: '11px',
-                    padding: '3px 8px',
-                    borderRadius: '2px',
-                    backgroundColor: active ? '#000000' : 'transparent',
-                    color: active ? '#ffffff' : 'var(--text-muted)',
+                    padding: '4px 10px',
+                    borderRadius: '12px',
+                    backgroundColor: dateFilter === d.id ? '#000000' : 'transparent',
+                    color: dateFilter === d.id ? '#ffffff' : 'var(--text-muted)',
                     border: '1px solid var(--border-subtle)',
                     fontWeight: 700,
                     cursor: 'pointer'
                   }}
                 >
-                  {cur}
+                  {d.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {/* Search */}
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <Search size={12} style={{ position: 'absolute', left: '8px', color: 'var(--text-muted)' }} />
+                <input
+                  type="text"
+                  placeholder="Filter release, country, company..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{ paddingLeft: '26px', width: '190px', fontSize: '11px' }}
+                />
+              </div>
+
+              <button
+                onClick={handleManualRefresh}
+                disabled={isRefreshing}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '4px 10px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  borderRadius: '4px',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  cursor: 'pointer',
+                  color: 'var(--text-primary)'
+                }}
+                title={`Last synced: ${formatInTimezone(calendarLastSynced, timeZone, 'time')}`}
+              >
+                <RefreshCw size={11} className={isRefreshing ? 'animate-spin' : ''} />
+                <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Search */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <Search size={12} style={{ position: 'absolute', left: '8px', color: 'var(--text-muted)' }} />
-            <input
-              type="text"
-              placeholder="Filter release..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ paddingLeft: '26px', width: '150px', fontSize: '11px' }}
-            />
+          {/* Row 2: Currencies, Impact, and Event Categories */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+              {['ALL', 'INR', 'USD', 'EUR', 'GBP', 'JPY', 'CNY'].map(cur => {
+                const active = selectedCurrencies.includes(cur);
+                return (
+                  <button
+                    key={cur}
+                    onClick={() => toggleCurrency(cur)}
+                    style={{
+                      fontSize: '11px',
+                      padding: '3px 8px',
+                      borderRadius: '2px',
+                      backgroundColor: active ? '#000000' : 'transparent',
+                      color: active ? '#ffffff' : 'var(--text-muted)',
+                      border: '1px solid var(--border-subtle)',
+                      fontWeight: 700,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {cur}
+                  </button>
+                );
+              })}
+
+              <span style={{ color: 'var(--border-subtle)', margin: '0 4px' }}>|</span>
+
+              {['high', 'medium', 'low'].map(imp => {
+                const active = selectedImpacts.includes(imp);
+                return (
+                  <button
+                    key={imp}
+                    onClick={() => toggleImpact(imp)}
+                    style={{
+                      fontSize: '10px',
+                      padding: '3px 7px',
+                      borderRadius: '2px',
+                      textTransform: 'uppercase',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      border: '1px solid var(--border-subtle)',
+                      backgroundColor: active
+                        ? imp === 'high' ? '#dc2626' : imp === 'medium' ? '#ea580c' : '#ca8a04'
+                        : 'transparent',
+                      color: active ? '#ffffff' : 'var(--text-muted)'
+                    }}
+                  >
+                    {imp}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Category Dropdown */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700 }}>Category:</span>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                style={{ fontSize: '11px', padding: '3px 8px' }}
+              >
+                {CATEGORY_OPTIONS.map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       )}
@@ -186,21 +308,21 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', whiteSpace: 'nowrap' }}>
           <thead>
             <tr style={{ backgroundColor: 'var(--bg-surface-alt)', borderBottom: '2px solid #000000', textAlign: 'left' }}>
-              <th style={{ width: '60px', padding: '8px 10px' }}>Time</th>
-              <th style={{ width: '45px', padding: '8px 10px' }}>Cur</th>
-              <th style={{ width: '50px', padding: '8px 10px', textAlign: 'center' }}>Impact</th>
-              <th style={{ padding: '8px 10px' }}>Event Name</th>
-              <th style={{ width: '80px', padding: '8px 10px', textAlign: 'right' }}>Actual</th>
-              <th style={{ width: '80px', padding: '8px 10px', textAlign: 'right' }}>Forecast</th>
-              <th style={{ width: '80px', padding: '8px 10px', textAlign: 'right' }}>Prior</th>
-              <th style={{ width: '60px', padding: '8px 10px', textAlign: 'center' }}>Action</th>
+              <th style={{ width: '65px', padding: '8px 10px' }}>Time</th>
+              <th style={{ width: '110px', padding: '8px 10px' }}>Country</th>
+              <th style={{ width: '70px', padding: '8px 10px', textAlign: 'center' }}>Impact</th>
+              <th style={{ padding: '8px 10px' }}>Event &amp; Category</th>
+              <th style={{ width: '85px', padding: '8px 10px', textAlign: 'right' }}>Actual</th>
+              <th style={{ width: '85px', padding: '8px 10px', textAlign: 'right' }}>Forecast</th>
+              <th style={{ width: '85px', padding: '8px 10px', textAlign: 'right' }}>Previous</th>
+              <th style={{ width: '65px', padding: '8px 10px', textAlign: 'center' }}>Action</th>
             </tr>
           </thead>
           <tbody>
             {Object.keys(groupedByDate).length === 0 ? (
               <tr>
                 <td colSpan="8" style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                  No economic releases matching criteria.
+                  No scheduled economic events match your current filters. Try switching to &ldquo;Upcoming Live&rdquo; or &ldquo;All Releases&rdquo;.
                 </td>
               </tr>
             ) : (
@@ -208,7 +330,7 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
                 <React.Fragment key={dateKey}>
                   <tr style={{ backgroundColor: 'var(--bg-surface-alt)', borderBottom: '1px solid var(--border-subtle)' }}>
                     <td colSpan="8" style={{ padding: '6px 10px', fontWeight: 800, fontSize: '11px', color: '#0055aa' }}>
-                      📅 {formatInTimezone(dateKey, timeZone, 'full-date')} &bull; {events.length} Releases
+                      📅 {formatInTimezone(`${dateKey}T12:00:00Z`, timeZone, 'full-date')} &bull; {events.length} Events
                     </td>
                   </tr>
 
@@ -236,17 +358,22 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
                           </td>
 
                           <td style={{ padding: '8px 10px' }}>
-                            <span style={{
-                              fontWeight: 800,
-                              fontSize: '10px',
-                              padding: '1px 4px',
-                              borderRadius: '2px',
-                              backgroundColor: event.currency === 'INR' ? '#fff7ed' : 'var(--bg-surface-alt)',
-                              color: event.currency === 'INR' ? '#c2410c' : 'var(--text-primary)',
-                              border: '1px solid var(--border-subtle)'
-                            }}>
-                              {event.currency}
-                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <span style={{
+                                fontWeight: 800,
+                                fontSize: '10px',
+                                padding: '1px 5px',
+                                borderRadius: '2px',
+                                backgroundColor: event.currency === 'INR' ? '#fff7ed' : 'var(--bg-surface-alt)',
+                                color: event.currency === 'INR' ? '#c2410c' : 'var(--text-primary)',
+                                border: '1px solid var(--border-subtle)'
+                              }}>
+                                {event.country || event.currency}
+                              </span>
+                              <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                                {event.currency}
+                              </span>
+                            </div>
                           </td>
 
                           <td style={{ textAlign: 'center', padding: '8px 10px' }}>
@@ -263,12 +390,24 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
                           </td>
 
                           <td style={{ padding: '8px 10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                               {isExpanded ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
                               <span style={{ fontWeight: event.impact === 'high' ? 800 : 600, color: 'var(--text-primary)' }}>
                                 {event.title}
                               </span>
-                              {event.status === 'upcoming' && countdown && !countdown.isPast && (
+                              {event.category && (
+                                <span style={{
+                                  fontSize: '9px',
+                                  fontWeight: 700,
+                                  padding: '1px 5px',
+                                  borderRadius: '2px',
+                                  backgroundColor: 'rgba(0, 85, 170, 0.08)',
+                                  color: '#0055aa'
+                                }}>
+                                  {event.category}
+                                </span>
+                              )}
+                              {countdown && !countdown.isPast && (
                                 <span style={{
                                   fontSize: '10px',
                                   color: '#0055aa',
@@ -318,9 +457,9 @@ export default function EconomicCalendarTable({ limit, hideFilters = false }) {
                             <td colSpan="8" style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-divider)' }}>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ fontSize: '10px', color: '#0055aa', fontWeight: 800, textTransform: 'uppercase' }}>
-                                  Source: {event.sourceOrg} &bull; Frequency: {event.frequency} &bull; Category: {event.category}
+                                  Country: {event.countryName} &bull; Source: {event.sourceOrg} &bull; Category: {event.category}
                                 </div>
-                                <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.4 }}>
+                                <div style={{ fontSize: '12px', color: 'var(--text-primary)', lineHeight: 1.4, whiteSpace: 'normal' }}>
                                   {event.description}
                                 </div>
                               </div>

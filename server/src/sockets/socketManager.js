@@ -1,6 +1,7 @@
 import { Server } from 'socket.io';
 import { formatMarketUpdateMessage, getMarketInstruments } from '../providers/marketProvider.js';
 import { startNewsPoller } from '../providers/newsProvider.js';
+import { startCalendarPoller } from '../providers/calendarProvider.js';
 
 let ioInstance = null;
 
@@ -35,12 +36,10 @@ export function initSocketServer(httpServer, corsOptions) {
   });
 
   // Heartbeat broadcast to keep streaming connections active
-  // In demo mode, periodically broadcast verified market snapshot updates with timestamp
   setInterval(async () => {
     if (io.engine.clientsCount > 0) {
       try {
         const instruments = await getMarketInstruments();
-        // Pick one instrument to update timestamp to simulate heartbeat streaming without fake prices
         const randomItem = instruments[Math.floor(Math.random() * instruments.length)];
         const update = formatMarketUpdateMessage({
           ...randomItem,
@@ -50,7 +49,7 @@ export function initSocketServer(httpServer, corsOptions) {
         if (update) {
           io.emit('market.update', update);
         }
-      } catch (err) {
+      } catch {
         // silently catch
       }
     }
@@ -58,8 +57,12 @@ export function initSocketServer(httpServer, corsOptions) {
 
   // Real-time news streaming poller
   startNewsPoller((newArticle) => {
-    console.log(`[Socket.IO] Broadcasting newly published news story: ${newArticle.title}`);
     io.emit('news.new', newArticle);
+  });
+
+  // Real-time economic calendar auto-refresh poller
+  startCalendarPoller((calendarPayload) => {
+    io.emit('calendar.refresh', calendarPayload);
   });
 
   ioInstance = io;

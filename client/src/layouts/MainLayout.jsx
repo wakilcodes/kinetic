@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import Header from '../components/Header.jsx';
+import AuthModal from '../components/AuthModal.jsx';
 import { useTerminal } from '../context/TerminalContext.jsx';
 import { Globe, ShieldCheck, ArrowUp } from 'lucide-react';
 import KineTicLogo from '../components/KineTicLogo.jsx';
@@ -16,6 +17,7 @@ export default function MainLayout() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: 'var(--bg-app)' }}>
       {/* Terminal Header with Live Market Indices Ticker & Primary Navigation */}
       <Header />
+      <AuthModal />
 
       {/* Main Page Content */}
       <main style={{

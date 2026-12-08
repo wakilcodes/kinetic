@@ -36,9 +36,16 @@ const CATEGORIES = [
   'Commodities'
 ];
 
-const FALLBACK_POSTER = 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=800&q=80';
+const FALLBACK_POSTER = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/BSE_logo.svg/330px-BSE_logo.svg.png';
 
-export default function NewsWireTable({ limit }) {
+function isLogoImage(item, src) {
+  if (item?.imageType === 'logo') return true;
+  if (!src) return true;
+  const lower = src.toLowerCase();
+  return lower.includes('.svg') || lower.includes('s2/favicons') || lower.includes('bse_logo');
+}
+
+export default function NewsWireTable({ limit, externalCategory }) {
   const {
     newsFeed,
     timeZone,
@@ -81,8 +88,18 @@ export default function NewsWireTable({ limit }) {
   };
 
   let filtered = newsFeed.filter(item => {
-    if (selectedCategory !== 'All' && !item.category?.toLowerCase().includes(selectedCategory.toLowerCase())) {
-      return false;
+    const activeCat = externalCategory && externalCategory !== 'Top Stories' ? externalCategory : selectedCategory;
+    if (activeCat !== 'All' && activeCat !== 'Top Stories') {
+      const catNeedle = activeCat.toLowerCase();
+      const itemCat = (item.category || '').toLowerCase();
+      const itemTitle = (item.title || '').toLowerCase();
+      const match =
+        itemCat.includes(catNeedle) ||
+        (catNeedle === 'markets' && (itemCat.includes('stock') || itemCat.includes('forex') || itemCat.includes('market'))) ||
+        (catNeedle === 'politics' && (itemCat.includes('geopolitics') || itemCat.includes('government'))) ||
+        (catNeedle === 'tech' && (itemTitle.includes('ai') || itemTitle.includes('tech') || itemTitle.includes('nvidia') || itemTitle.includes('cyber'))) ||
+        (catNeedle === 'deals' && (itemTitle.includes('ipo') || itemTitle.includes('deal') || itemTitle.includes('merger') || itemCat.includes('earnings')));
+      if (!match) return false;
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -308,6 +325,7 @@ export default function NewsWireTable({ limit }) {
             const bookmarked = isBookmarked(item.id);
             const isLive = idx === 0;
             const posterSrc = item.imageUrl || FALLBACK_POSTER;
+            const isLogo = isLogoImage(item, posterSrc);
 
             return (
               <article
@@ -332,12 +350,16 @@ export default function NewsWireTable({ limit }) {
                   height: '145px',
                   borderRadius: '4px',
                   overflow: 'hidden',
-                  backgroundColor: '#111111',
+                  backgroundColor: isLogo ? '#f8fafc' : '#111111',
+                  border: isLogo ? '1px solid var(--border-subtle)' : 'none',
+                  padding: isLogo ? '18px' : '0',
+                  boxSizing: 'border-box',
                   flexShrink: 0
                 }}>
                   <img
                     src={posterSrc}
                     alt={item.title}
+                    title={item.imageCredit || item.publisher}
                     loading="lazy"
                     onError={(e) => {
                       e.target.onerror = null;
@@ -346,7 +368,8 @@ export default function NewsWireTable({ limit }) {
                     style={{
                       width: '100%',
                       height: '100%',
-                      objectFit: 'cover',
+                      objectFit: isLogo ? 'contain' : 'cover',
+                      objectPosition: 'center top',
                       display: 'block'
                     }}
                   />

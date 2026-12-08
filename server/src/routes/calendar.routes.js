@@ -5,8 +5,11 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const { currency, impact, category } = req.query;
-    const events = await getCalendarEvents({ currency, impact, category });
+    const { currency, country, impact, category, upcomingOnly, refresh } = req.query;
+    const events = await getCalendarEvents(
+      { currency, country, impact, category, upcomingOnly },
+      refresh === 'true'
+    );
     res.json(events);
   } catch (err) {
     next(err);

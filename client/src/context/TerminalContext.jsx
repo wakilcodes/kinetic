@@ -61,6 +61,7 @@ export function TerminalProvider({ children }) {
   // Data collections
   const [marketQuotes, setMarketQuotes] = useState(MOCK_MARKET_INSTRUMENTS);
   const [calendarEvents, setCalendarEvents] = useState(MOCK_ECONOMIC_CALENDAR);
+  const [calendarLastSynced, setCalendarLastSynced] = useState(new Date().toISOString());
   const [newsFeed, setNewsFeed] = useState(MOCK_NEWS_FEED);
   const [activeSocket, setActiveSocket] = useState(null);
 
@@ -137,14 +138,26 @@ export function TerminalProvider({ children }) {
   }, []);
 
   // Fetch initial data
+  const refreshCalendar = useCallback(async (forceRefresh = false) => {
+    const calRes = await fetchCalendarEvents(forceRefresh ? { refresh: 'true' } : {});
+    if (calRes.data) {
+      setCalendarEvents(calRes.data);
+      setCalendarLastSynced(new Date().toISOString());
+    }
+    return calRes;
+  }, []);
+
   const refreshAllData = useCallback(async () => {
     const [calRes, mktRes, newsRes] = await Promise.all([
-      fetchCalendarEvents(),
+      fetchCalendarEvents({ refresh: 'true' }),
       fetchMarketInstruments(),
-      fetchNewsFeed()
+      fetchNewsFeed('all')
     ]);
 
-    if (calRes.data) setCalendarEvents(calRes.data);
+    if (calRes.data) {
+      setCalendarEvents(calRes.data);
+      setCalendarLastSynced(new Date().toISOString());
+    }
     if (mktRes.data) setMarketQuotes(mktRes.data);
     if (newsRes.data) setNewsFeed(newsRes.data);
     setLastUpdated(new Date().toISOString());
@@ -156,7 +169,12 @@ export function TerminalProvider({ children }) {
 
   useEffect(() => {
     refreshAllData();
-  }, [refreshAllData]);
+    // Auto-refresh calendar & news every 60 seconds so upcoming events and countdowns stay live
+    const autoSyncTimer = setInterval(() => {
+      refreshCalendar(false);
+    }, 60000);
+    return () => clearInterval(autoSyncTimer);
+  }, [refreshAllData, refreshCalendar]);
 
   // Check health and initialize Socket.IO
   useEffect(() => {
@@ -251,6 +269,14 @@ export function TerminalProvider({ children }) {
 
         socketInstance.on('calendar.update', (updatedEvent) => {
           setCalendarEvents(prev => prev.map(e => e.id === updatedEvent.id ? { ...e, ...updatedEvent } : e));
+          setCalendarLastSynced(new Date().toISOString());
+        });
+
+        socketInstance.on('calendar.refresh', (payload) => {
+          if (payload?.events && Array.isArray(payload.events)) {
+            setCalendarEvents(payload.events);
+            setCalendarLastSynced(payload.updatedAt || new Date().toISOString());
+          }
         });
       } else {
         setConnectionStatus('demo');
@@ -287,6 +313,8 @@ export function TerminalProvider({ children }) {
     alertHistory,
     marketQuotes,
     calendarEvents,
+    calendarLastSynced,
+    refreshCalendar,
     newsFeed,
     refreshAllData,
     socket: activeSocket

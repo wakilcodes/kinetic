@@ -17,6 +17,7 @@ import newsRoutes from './routes/news.routes.js';
 import marketsRoutes from './routes/markets.routes.js';
 import geopoliticsRoutes from './routes/geopolitics.routes.js';
 import aiRoutes from './routes/ai.routes.js';
+import authRoutes from './routes/auth.routes.js';
 
 import { initSocketServer } from './sockets/socketManager.js';
 import { rateLimiter } from './middleware/rateLimiter.js';
@@ -55,6 +56,7 @@ app.use('/api/news', newsRoutes);
 app.use('/api/markets', marketsRoutes);
 app.use('/api/geopolitics', geopoliticsRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/auth', authRoutes);
 
 // Static client build serving for unified all-in-one deployment
 const clientDistPath = path.resolve(__dirname, '../../client/dist');

@@ -18,6 +18,9 @@ dist-ssr
 .env.local
 .env.*.local
 
+# Persistent local user data
+server/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

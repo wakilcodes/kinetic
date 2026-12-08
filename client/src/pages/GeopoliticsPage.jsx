@@ -58,17 +58,17 @@ export default function GeopoliticsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ width: '100%', aspectRatio: '16/10', overflow: 'hidden', borderRadius: '2px' }}>
                 <img
-                  src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1000&q=80"
-                  alt="United CEO Scott Kirby"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Official_Presidential_Portrait_of_President_Donald_J._Trump_%282025%29.jpg/330px-Official_Presidential_Portrait_of_President_Donald_J._Trump_%282025%29.jpg"
+                  alt="US Trade & Tariff Policy"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
                 />
               </div>
-              <div className="terminal-photo-credit">Michael Nagle/Financial Press</div>
+              <div className="terminal-photo-credit">Official White House Portrait / Public Domain</div>
               <h2 className="terminal-headline-hero">
-                United CEO Scott Kirby Says US National Wealth Tax Seems Fair
+                Washington Trade Policy &amp; Global Tariff Realignment Reshapes Emerging Market Flows
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                Airlines chief executive indicates targeted wealth brackets could assist fiscal consolidation without chilling entrepreneurial capital expenditure in commercial aerospace.
+                Reciprocal industrial tariff reviews drive supply-chain diversification across Asian manufacturing corridors, steel exports, and bilateral currency settlements.
               </p>
             </div>
 
@@ -76,25 +76,26 @@ export default function GeopoliticsPage() {
               <div>
                 <div style={{ width: '100%', height: '140px', overflow: 'hidden', borderRadius: '2px', marginBottom: '6px' }}>
                   <img
-                    src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80"
-                    alt="Heating Oil"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/The_official_portrait_of_Shri_Narendra_Modi%2C_the_Prime_Minister_of_the_Republic_of_India.jpg/330px-The_official_portrait_of_Shri_Narendra_Modi%2C_the_Prime_Minister_of_the_Republic_of_India.jpg"
+                    alt="Prime Minister Narendra Modi"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
                   />
                 </div>
+                <div className="terminal-photo-credit">Prime Minister&rsquo;s Office India / Wikimedia Commons</div>
                 <h4 className="terminal-headline-card">
-                  US to Tap Heating Oil Reserve as Prices Soar Before Election
+                  New Delhi Advances Bilateral Trade &amp; Maritime Energy Corridors Across Indo-Pacific Partners
                 </h4>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px' }}>
                 <h4 className="terminal-headline-card" style={{ fontSize: '15px' }}>
-                  NYC Politician Lander Detained by Israel During Olive Harvest
+                  EU Carbon Border Adjustment Rules Tighten Steel &amp; Aluminium Import Compliance
                 </h4>
               </div>
 
               <div style={{ borderTop: '1px solid var(--border-divider)', paddingTop: '12px' }}>
                 <h4 className="terminal-headline-card" style={{ fontSize: '15px' }}>
-                  Why French Protests Are So Hard to Contain
+                  OPEC+ Output Policy &amp; Red Sea Maritime Escort Operations Stabilize Crude Transit
                 </h4>
               </div>
             </div>

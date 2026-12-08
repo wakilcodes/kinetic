@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTerminal } from '../context/TerminalContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { formatInTimezone } from '../utils/dateUtils.js';
 import KineTicLogo from './KineTicLogo.jsx';
 import MarketTicker from './MarketTicker.jsx';
@@ -14,7 +15,10 @@ import {
   Moon,
   Sun,
   X,
-  ExternalLink
+  ExternalLink,
+  LogOut,
+  User as UserIcon,
+  Settings as SettingsIcon
 } from 'lucide-react';
 
 export default function Header() {
@@ -27,6 +31,9 @@ export default function Header() {
     dataMode,
     marketQuotes
   } = useTerminal();
+
+  const { user, isAuthenticated, openAuthModal, logout } = useAuth();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const [marketsMenuOpen, setMarketsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -166,25 +173,121 @@ export default function Header() {
           </NavLink>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <span
-            onClick={() => navigate('/settings')}
-            style={{
-              fontSize: '13px',
-              fontWeight: 600,
-              color: '#ffffff',
-              cursor: 'pointer'
-            }}
-          >
-            Sign In
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', position: 'relative' }}>
+          {isAuthenticated && user ? (
+            <div style={{ position: 'relative' }}>
+              <button
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  backgroundColor: '#1f2937',
+                  color: '#ffffff',
+                  border: '1px solid #374151',
+                  borderRadius: '20px',
+                  padding: '4px 12px 4px 6px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                  fontWeight: 700
+                }}
+              >
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span style={{
+                    width: '22px',
+                    height: '22px',
+                    borderRadius: '50%',
+                    backgroundColor: '#0055aa',
+                    color: '#ffffff',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '11px',
+                    fontWeight: 800
+                  }}>
+                    {(user.name || user.email || 'U').charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span>{user.name}</span>
+                <ChevronDown size={12} />
+              </button>
 
-          <button
-            className="btn-subscribe"
-            onClick={() => navigate('/settings')}
-          >
-            Subscribe
-          </button>
+              {userMenuOpen && (
+                <div style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 'calc(100% + 6px)',
+                  backgroundColor: '#ffffff',
+                  color: '#111827',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '6px',
+                  boxShadow: '0 10px 25px rgba(0,0,0,0.18)',
+                  minWidth: '210px',
+                  zIndex: 9999,
+                  overflow: 'hidden'
+                }}>
+                  <div style={{ padding: '10px 12px', borderBottom: '1px solid #e5e7eb', backgroundColor: '#f8fafc' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800 }}>{user.name}</div>
+                    <div style={{ fontSize: '11px', color: '#64748b' }}>{user.email}</div>
+                  </div>
+                  <div
+                    onClick={() => { setUserMenuOpen(false); navigate('/settings'); }}
+                    style={{ padding: '9px 12px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  >
+                    <SettingsIcon size={13} />
+                    <span>Account & Settings</span>
+                  </div>
+                  <div
+                    onClick={async () => {
+                      setUserMenuOpen(false);
+                      await logout();
+                    }}
+                    style={{
+                      padding: '9px 12px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      color: '#dc2626',
+                      borderTop: '1px solid #e5e7eb',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}
+                  >
+                    <LogOut size={13} />
+                    <span>Sign Out</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <span
+                onClick={() => openAuthModal('login')}
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: '#ffffff',
+                  cursor: 'pointer'
+                }}
+              >
+                Sign In
+              </span>
+
+              <button
+                className="btn-subscribe"
+                onClick={() => openAuthModal('signup')}
+              >
+                Sign Up
+              </button>
+            </>
+          )}
 
           <button
             onClick={() => setSearchOpen(!searchOpen)}

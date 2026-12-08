@@ -34,24 +34,24 @@ export default function IntelligenceSidebar() {
   const videos = [
     {
       id: 'v1',
-      title: 'EQT Warns of Hidden Portfolio Risks as Private Equity Faces Liquidity Squeeze',
-      speaker: 'Per Franzén, Head of Private Capital',
-      duration: '7:33',
-      thumbnail: 'https://images.unsplash.com/photo-1579532537598-459ecdaf39cc?auto=format&fit=crop&w=600&q=80'
+      title: 'RBI Policy Outlook: Inflation Path, Liquidity Windows & Rupee Stability',
+      speaker: 'Shaktikanta Das, Former Governor RBI',
+      duration: '11:15',
+      thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Shaktikanta_Das%2C_IAS_%28cropped%29.jpg/330px-Shaktikanta_Das%2C_IAS_%28cropped%29.jpg'
     },
     {
       id: 'v2',
-      title: 'RBI Chief on Inflation, Sovereign Debt Inflows and Currency Reserve Firepower',
-      speaker: 'Shaktikanta Das, Governor RBI',
-      duration: '11:15',
-      thumbnail: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=600&q=80'
+      title: 'Federal Reserve Rate Trajectory & Treasury Yield Curve Positioning',
+      speaker: 'Jerome Powell, Federal Reserve Chair',
+      duration: '07:45',
+      thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Jerome_H._Powell%2C_Federal_Reserve_Chair_%28cropped%29.jpg/330px-Jerome_H._Powell%2C_Federal_Reserve_Chair_%28cropped%29.jpg'
     },
     {
       id: 'v3',
-      title: 'Tech Giants Capital Expenditure and Enterprise AI Monetization Trajectories',
-      speaker: 'Global Technology Focus',
-      duration: '5:42',
-      thumbnail: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80'
+      title: 'Indian Steel & Infrastructure Capex Acceleration Across Kalinganagar',
+      speaker: 'Industrial Metals Desk',
+      duration: '05:42',
+      thumbnail: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Tata_Steel_at_Night.jpg/500px-Tata_Steel_at_Night.jpg'
     }
   ];
 

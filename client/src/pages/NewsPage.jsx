@@ -79,7 +79,7 @@ export default function NewsPage() {
           </div>
 
           {activeTab === 'wire' ? (
-            <NewsWireTable />
+            <NewsWireTable externalCategory={selectedCat} />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {bookmarks.length === 0 ? (
