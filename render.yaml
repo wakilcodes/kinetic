@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: kinetic-terminal
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MARKET_DATA_MODE
+        value: demo
+      - key: MARKET_DATA_PROVIDER
+        value: binance
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: TWELVE_DATA_API_KEY
+        sync: false
